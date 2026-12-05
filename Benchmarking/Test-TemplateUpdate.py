@@ -63,6 +63,8 @@ class UpdateChecks(unittest.TestCase):
         personal = {"Project.md": b"verified dimensions and decisions", "Project/Context/loads.md": b"measured loads",
                     "Project/skills/project-fit/SKILL.md": b"canonical procedure", ".agents/skills/extra/SKILL.md": b"existing project skill",
                     "Printers.json": b'{"printers":["mine"]}', "FDM-Slicing.md": b"user preferences", ".mcp.json": b"custom MCP",
+                    "Project/Graphify.json": b'{"schema":1,"include":["Project/Context"],"exclude":[]}',
+                    "Project/.graphify/graphify-out/cache/retained.json": b"persistent extraction cache",
                     "settings.json": b"custom settings", ".codex/config.toml": b"custom TOML", "Output CAD/part.step": b"CAD",
                     "Review-Policy.json": b'{"max_review_ratio":"0.12"}'}
         self.write(personal)

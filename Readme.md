@@ -2,7 +2,7 @@
 
 A portable Windows folder for Autodesk Fusion's local MCP server with **Claude Code or Codex**. Copy [`AgenticFusionTemplate/`](AgenticFusionTemplate/) for each project; either launcher prepares shared files and starts Fusion and the chosen agent.
 
-**Download this branch's standalone template:** [AgenticFusionTemplate ZIP](https://github.com/the-other-hello-there/AgenticFusion/releases/download/template-downloads/AgenticFusionTemplate-main.zip?download=1). The ZIP contains only `AgenticFusionTemplate/`; it is refreshed automatically after changes are pushed to this branch.
+**Download this branch's standalone template:** [AgenticFusionTemplate ZIP](https://github.com/the-other-hello-there/AgenticFusion/releases/download/template-downloads/AgenticFusionTemplate-experimental-feature-graphify.zip?download=1). The ZIP contains only `AgenticFusionTemplate/`; it is refreshed automatically after changes are pushed to this branch.
 
 ## Dependencies
 
@@ -15,6 +15,7 @@ A portable Windows folder for Autodesk Fusion's local MCP server with **Claude C
 | Python 3.11 or newer, with the Windows `py` launcher for the documented commands | Optional template updates, slicing/printer-library helpers and Python maintenance checks | Ensure `py -3` selects a supported interpreter. The shipped Python helpers use only the standard library. |
 | An installed OrcaSlicer variant or Bambu Studio, plus verified printer/nozzle/material profiles | Optional FDM slicing and UI preview | Select from discovered installations. Headless slicing depends on the chosen build's CLI capabilities. |
 | A slicer build exposing a compatible MCP server | Optional OrcaMCP tools | Required only for that integration path; ordinary discovery and CLI slicing use the installed slicer's own capabilities. |
+| `graphifyy==0.9.126`, Python 3.11.5–3.14 | Optional Graphify context discovery | Install only when requested, for example with `uv tool install graphifyy==0.9.126`. Do not run `graphify install`; the template already supplies one shared skill. Semantic extraction additionally needs an explicitly approved model backend. |
 
 Git is needed to clone or maintain this repository, rather than to run a copied project. The template has no `pip` or `npm` package installation step; it can also use agent CLIs already installed through npm. Python and a slicer are optional for ordinary Fusion startup.
 
@@ -67,6 +68,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/project-
 ```
 
 Read relevant project procedures through `Project.md` and keep their relative scripts/references based on the canonical skill folder. Restart the agent if its skill catalog has not refreshed. New context files should also be linked from `Project.md`; `Sync` adds missing links for `Project/Context/` files.
+
+### Optional context discovery with Graphify
+
+Both agents share the optional [Graphify skill](AgenticFusionTemplate/.agents/skills/graphify/SKILL.md). Known files, mandatory rules, current state and applicable skills are read directly. Graph queries help discover relationships across unfamiliar requirements, decisions and history; original sources remain authoritative and Fusion MCP supplies live CAD state. Missing, stale or incomplete graphs fall back to the existing project index and text search.
+
+From a copied project, run `python .agents/skills/graphify/scripts/graph_context.py init`, review `scope`, then follow the skill's [maintenance procedure](AgenticFusionTemplate/.agents/skills/graphify/references/maintenance.md). `refresh --code-only` parses code locally; it does not semantically index documents. A semantic refresh requires explicit inference approval and a named backend/model, and may consume separately billed API allowance or local compute. Query with `query "your context question" --budget 1200`. Outputs are bounded; neither launcher installs, extracts, watches or queries automatically.
+
+Scope configuration stays project-owned in `Project/Graphify.json`. Derived snapshots, graphs and persistent caches stay in ignored `Project/.graphify/`, separate from canonical context and updater ownership. Incremental refresh handles document changes as well as code; the helper checks source coverage/freshness before allowing queries. Human-readable links, canonical skill registration, historical evidence and project exceptions are retained. See [verification and benchmarking](Benchmarking/Graphify.md) for measured checks and a repeatable comparison; no LLM token savings are assumed.
 
 ### Update an existing project
 
@@ -240,6 +249,11 @@ The [benchmark guide](Benchmarking/Benchmarking.md) also lists slicer protocol/d
 Only the inner template is distributed. Keep benchmark sandboxes, Python caches, application installs and agent runtime data outside that folder. Exploration work stays outside the main branch.
 
 ## Changelog
+
+### v2026.12.05
+
+- Added optional shared Graphify discovery with bounded retrieval, explicit incremental extraction and source-current fallback for both agents; preserved canonical project knowledge and native skills.
+
 
 ### v2026.11.13
 

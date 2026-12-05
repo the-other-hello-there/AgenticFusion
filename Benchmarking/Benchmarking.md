@@ -1,5 +1,7 @@
 # Agentic Fusion benchmarks
 
+For optional context-retrieval efficiency checks without CAD or model calls, see [Graphify verification](Graphify.md). These checks are separate from the native modeling benchmark below.
+
 Run `Run-Benchmark.bat` from this folder for a guided Windows benchmark. It copies the distributable template into `Benchmarking/.runs/`, checks both launchers in fresh copies, opens the selected agent, and guides B1-B7 with a timer and results fields. At the end it asks whether to append results under `vYYYY-MM-DD`, then deletes the temporary local copy after the agent window is closed. Use a disposable Fusion project; Fusion cloud documents are outside the local copy.
 
 ## Benchmark prompts
