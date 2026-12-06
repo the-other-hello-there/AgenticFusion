@@ -22,6 +22,8 @@ Load only relevant references:
 - [Orientation](references/orientation.md): print layout and orientation selection.
 - [Scan](references/scan.md): live printability review in the chosen orientation using project `dfm_ovh_ang`.
 - [Improvement](references/improvement.md): requested design changes; also read [scan](references/scan.md) and applicable rule references.
+- [Functional test coupons](references/test-coupons.md): representative fit/mechanism samples and physical feedback; only when samples are needed.
+- [Mesh fidelity](references/mesh-quality.md): export/packing precision, topology and independent geometry checks.
 - [Broad DfAM assessment](../../../DfAM.md): requested assessment of the design or specified parts; skip for routine print tasks.
 
 Keep the chosen orientation unless asked to change it. Scan there; safe removal may be applied within requested edit scope, acceptable findings are reported, and added material or changes to fit, function, or symmetry need a decision unless a stated exception applies. For edits, verify, save, and record confirmed results in `Project.md`. Use `fusion-repair` for an observed failure.

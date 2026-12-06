@@ -64,6 +64,9 @@ class UpdateChecks(unittest.TestCase):
                     "Project/skills/project-fit/SKILL.md": b"canonical procedure", ".agents/skills/extra/SKILL.md": b"existing project skill",
                     "Printers.json": b'{"printers":["mine"]}', "FDM-Slicing.md": b"user preferences", ".mcp.json": b"custom MCP",
                     "Project/Graphify.json": b'{"schema":1,"include":["Project/Context"],"exclude":[]}',
+                    "Project/Graphify.settings.json": b'{"schema":1,"runtime":"Project/.graphify/venv/Scripts/python.exe","presets":{"fit":"approved fit"}}',
+                    "Project/Context/Application-Health.json": b'{"schema":1,"enabled":false}',
+                    "Project/Context/Slicing.json": b'{"printer":"project choice","profile_use":"revalidate on this device"}',
                     "Project/.graphify/graphify-out/cache/retained.json": b"persistent extraction cache",
                     "settings.json": b"custom settings", ".codex/config.toml": b"custom TOML", "Output CAD/part.step": b"CAD",
                     "Review-Policy.json": b'{"max_review_ratio":"0.12"}'}

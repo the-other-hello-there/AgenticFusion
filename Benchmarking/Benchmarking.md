@@ -83,3 +83,8 @@ Copy this block for each template revision. Use the Git commit ID if the templat
 | B5 | [fill in] | [fill in] | [fill in] | [fill in] |
 | B6 | [fill in] | [fill in] | [fill in] | [fill in] |
 | B7 | [fill in] | [fill in] | [fill in] | [fill in] |
+
+## Portable shared workflow checks
+
+- `py -3 -B Benchmarking/Test-SlicerProfiles.py`: current-device overrides, included templates, corrupt-profile refusal, source immutability and project-contained UTF-8 job snapshots.
+- `py -3 -B Benchmarking/Test-GraphifyPortable.py`: project-owned settings, complete long-line citations, source-change fault injection and real local structural extraction/query/relocation when the reviewed test runtime is available. Missing runtime skips only the real-package case; do not count it as verified on that device.

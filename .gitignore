@@ -9,3 +9,5 @@ __pycache__/
 
 # Exploration work stays off the main branch.
 /Explorations/
+
+/.completion-guard/

@@ -10,7 +10,13 @@ Compare rendered masks with the source in the same view. Useful diagnostics incl
 
 Parameterize camera/mask/metric code as project tools rather than copying a whole reference-specific scanner. NumPy, SciPy, OpenCV, Shapely and plotting packages are optional dependencies for such authored analyses, not template startup requirements. Use an isolated environment if needed and record the method/units. A generic example script's import success is not a successful visual comparison.
 
-## CAD and mesh comparisons
+## Constrained cosmetic boundaries
+
+For reference-fitted inlays, paint divisions or decorative curves, map part ownership, seams, voids and functional keep-outs in the actual build/posed frame before fitting. Treat approximate visibility/void maps as hypotheses until checked against native geometry. Reproduce the native measurement offline before trusting an optimizer; reject a surrogate whose baseline disagrees.
+
+Choose a small set of meaningful curve controls and the continuity/curvature needed by design intent. Compare several plausible candidates, constrain forbidden regions and extend closures beyond the intended silhouette where needed to avoid visible corners. Do not impose another project's knot count, G2 requirement, inflection count or image score. Probe the real construction, then check the integrated result in multiple matched views; one silhouette score can hide a seam, overlap or wrong pose. Record and protect explicitly approved appearance while changing internal function; a necessary visible change requires resolving that conflict with the user.
+
+## CAD and mesh measurements
 
 Record mesh units explicitly; STL has no reliable unit field. Never infer scale from an expected part size or coordinate magnitude. Establish the source-to-model rigid transform and verify it using independent datums. Measure both directions (reference to candidate and candidate to reference), with area-informed samples, percentile/worst deviations and the affected face/region. A nearest-normal sign is local, not a reliable global inside/outside test.
 

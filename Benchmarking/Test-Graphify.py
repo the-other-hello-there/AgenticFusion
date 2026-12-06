@@ -181,7 +181,7 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(env["GRAPHIFY_PY_FACT_WORKERS"], "1")
 
     def test_semantic_permission_required_before_cli_or_snapshot(self):
-        for args in [("refresh",), ("refresh", "--semantic"), ("refresh", "--semantic", "--allow-inference")]:
+        for args in [("refresh", "--semantic"), ("refresh", "--semantic", "--allow-inference")]:
             with patch.object(g.subprocess, "run", side_effect=AssertionError("No child allowed")):
                 self.assertEqual(self.call(*args)[0], 2)
         self.assertFalse(self.ctx.corpus.exists())

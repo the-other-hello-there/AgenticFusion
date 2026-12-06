@@ -2,7 +2,7 @@
 
 A portable Windows folder for Autodesk Fusion's local MCP server with **Claude Code or Codex**. Copy [`AgenticFusionTemplate/`](AgenticFusionTemplate/) for each project; either launcher prepares shared files and starts Fusion and the chosen agent.
 
-**Download this branch's standalone template:** [AgenticFusionTemplate ZIP](https://github.com/the-other-hello-there/AgenticFusion/releases/download/template-downloads/AgenticFusionTemplate-experimental-feature-graphify.zip?download=1). The ZIP contains only `AgenticFusionTemplate/`; it is refreshed automatically after changes are pushed to this branch.
+**Download this branch's standalone template:** [AgenticFusionTemplate ZIP](https://github.com/the-other-hello-there/AgenticFusion/releases/download/template-downloads/AgenticFusionTemplate-main.zip?download=1). The ZIP contains only `AgenticFusionTemplate/`; it is refreshed automatically after changes are pushed to this branch.
 
 ## Dependencies
 
@@ -15,7 +15,7 @@ A portable Windows folder for Autodesk Fusion's local MCP server with **Claude C
 | Python 3.11 or newer, with the Windows `py` launcher for the documented commands | Optional template updates, slicing/printer-library helpers and Python maintenance checks | Ensure `py -3` selects a supported interpreter. The shipped Python helpers use only the standard library. |
 | An installed OrcaSlicer variant or Bambu Studio, plus verified printer/nozzle/material profiles | Optional FDM slicing and UI preview | Select from discovered installations. Headless slicing depends on the chosen build's CLI capabilities. |
 | A slicer build exposing a compatible MCP server | Optional OrcaMCP tools | Required only for that integration path; ordinary discovery and CLI slicing use the installed slicer's own capabilities. |
-| `graphifyy==0.9.126`, Python 3.11.5–3.14 | Optional Graphify context discovery | Install only when requested, for example with `uv tool install graphifyy==0.9.126`. Do not run `graphify install`; the template already supplies one shared skill. Semantic extraction additionally needs an explicitly approved model backend. |
+| `graphifyy==0.9.126`, Python 3.11.5–3.14 | Optional Graphify context discovery | Install only when requested, preferably in `Project/.graphify/venv`. Do not run `graphify install`; the template supplies one shared skill. Local structural extraction needs no model/API key; semantic extraction requires an explicitly approved backend. |
 
 Git is needed to clone or maintain this repository, rather than to run a copied project. The template has no `pip` or `npm` package installation step; it can also use agent CLIs already installed through npm. Python and a slicer are optional for ordinary Fusion startup.
 
@@ -73,9 +73,9 @@ Read relevant project procedures through `Project.md` and keep their relative sc
 
 Both agents share the optional [Graphify skill](AgenticFusionTemplate/.agents/skills/graphify/SKILL.md). Known files, mandatory rules, current state and applicable skills are read directly. Graph queries help discover relationships across unfamiliar requirements, decisions and history; original sources remain authoritative and Fusion MCP supplies live CAD state. Missing, stale or incomplete graphs fall back to the existing project index and text search.
 
-From a copied project, run `python .agents/skills/graphify/scripts/graph_context.py init`, review `scope`, then follow the skill's [maintenance procedure](AgenticFusionTemplate/.agents/skills/graphify/references/maintenance.md). `refresh --code-only` parses code locally; it does not semantically index documents. A semantic refresh requires explicit inference approval and a named backend/model, and may consume separately billed API allowance or local compute. Query with `query "your context question" --budget 1200`. Outputs are bounded; neither launcher installs, extracts, watches or queries automatically.
+From a copied project, run `python .agents/skills/graphify/scripts/graph_context.py init`, review `scope`, then follow the skill's [maintenance procedure](AgenticFusionTemplate/.agents/skills/graphify/references/maintenance.md). Default `refresh` extracts local code/document structure and cited text passages without model calls. It does not infer semantic decisions or certify engineering requirements. A semantic refresh requires explicit inference approval and a named backend/model, and may consume separately billed API allowance or local compute. Query with `query "your context question" --budget 1200`, or use a project-defined named query. Outputs are bounded; neither launcher installs, extracts, watches or queries automatically.
 
-Scope configuration stays project-owned in `Project/Graphify.json`. Derived snapshots, graphs and persistent caches stay in ignored `Project/.graphify/`, separate from canonical context and updater ownership. Incremental refresh handles document changes as well as code; the helper checks source coverage/freshness before allowing queries. Human-readable links, canonical skill registration, historical evidence and project exceptions are retained. See [verification and benchmarking](Benchmarking/Graphify.md) for measured checks and a repeatable comparison; no LLM token savings are assumed.
+Scope configuration stays project-owned in `Project/Graphify.json`; runtime selection, bounded retrieval and named questions live in `Project/Graphify.settings.json`. Derived snapshots, graphs and persistent caches stay in ignored `Project/.graphify/`, separate from canonical context and updater ownership. Recreate environments and refresh location-dependent state after moving to another device/folder. The helper checks source coverage/freshness before queries. Human-readable links, canonical skill registration, historical evidence and project exceptions are retained. See [verification and benchmarking](Benchmarking/Graphify.md) for checks and a repeatable comparison; no LLM token savings are assumed.
 
 ### Update an existing project
 
@@ -118,6 +118,10 @@ Discovery reads installation folders, PATH, registry, shortcuts and current-user
 Slicing prefers the selected build's verified CLI until preview. The core CLI helper records logs/hashes, verifies exported toolpaths, and only then opens results in the same app. Intermediate comparisons can use `--no-open`, followed by UI preview of the final result. If usable CLI or indispensable setup is unavailable headlessly, the agent explains that limitation before using the UI earlier. An embedded MCP server still runs inside a GUI app. Discovery identifies applications; advertised capabilities determine which steps can be automated. See [startup](AgenticFusionTemplate/.agents/skills/orca-slice/references/startup.md) and [workflow](AgenticFusionTemplate/.agents/skills/orca-slice/references/workflow.md) for commands and optional OrcaMCP configuration. No software installation or printer operation is performed by these helpers.
 
 Keep slicing rules and preferences in [`FDM-Slicing.md`](AgenticFusionTemplate/FDM-Slicing.md), read only for FDM work. Keep verified geometry, selected job profiles, export provenance, and slice results in `Project.md`. Setup copies missing files and preserves a project's existing slicing preferences.
+
+All authored settings and choices stay in the project folder, shared by both agents. Inspect the selected device's installation and custom profiles read-only, reconcile them with project intent, and resolve the current job through the [profile procedure](AgenticFusionTemplate/.agents/skills/orca-slice/references/profiles.md). Its helper resolves inheritance and included initialization fragments without changing native defaults. Historical snapshots are optional provenance/baselines and never become active automatically. Native multi-plate delivery and independent output checks follow [test jobs](AgenticFusionTemplate/.agents/skills/orca-slice/references/test-jobs.md); actual build support and printer geometry determine the route.
+
+For expensive CAD work, [targeted builds](AgenticFusionTemplate/.agents/skills/fusion-model/references/incremental-work.md) select affected probes/checks and compare refactor fingerprints. [Modular CAD](AgenticFusionTemplate/.agents/skills/fusion-model/references/modular-design.md), constrained cosmetic fitting, [functional coupons](AgenticFusionTemplate/.agents/skills/fusion-print/references/test-coupons.md) and [mesh fidelity](AgenticFusionTemplate/.agents/skills/fusion-print/references/mesh-quality.md) load only when relevant. Application status supplies quiet resource-pressure suggestions; optional project-local thresholds preserve the existing maintenance deadline and restart approvals.
 
 The [slicing workflow, hierarchy and flowchart](AgenticFusionTemplate/.agents/skills/orca-slice/references/workflow.md) separates policy, job coordination, native settings, adaptive/smoothed layer height, support-interface materials, calibration and comparisons. Detailed procedures load on demand. Rules include directly stacked infill by toolpath geometry (gyroid does not qualify), user-declared-final gating for high infill and specific approval before a second support-interface material is applied. With alternate extra walls, use reduced vertical shell thickness (Orca Moderate or the selected build's equivalent), verify the effective setting and preserve the minimum solid-shell coverage. Researched sources and build-specific incompatibilities are linked from the relevant procedures.
 
@@ -253,7 +257,9 @@ Only the inner template is distributed. Keep benchmark sandboxes, Python caches,
 ### v2026.12.05
 
 - Added optional shared Graphify discovery with bounded retrieval, explicit incremental extraction and source-current fallback for both agents; preserved canonical project knowledge and native skills.
-
+- Graphify supports local document structure and complete cited text fragments, project-owned retrieval/runtime settings and named queries without model calls.
+- Slicer profile resolution reads current-device customizations and included initialization fragments into job snapshots without changing native defaults or automatically reusing historical profiles.
+- Application sessions preserve Unicode and restart arguments and report configurable memory-pressure checkpoint suggestions without automatic restarts.
 
 ### v2026.11.13
 

@@ -4,6 +4,8 @@ This integration is optional context discovery in the portable template, separat
 
 ## Architecture and upstream review
 
+The ordinary refresh route uses local deterministic code/document structure plus literal line/column-cited passages. Retrieval/runtime settings and named queries are project-owned. Source/settings/helper/graph freshness is checked, long lines retain their tails, and copied environments require destination revalidation/recreation. This structural coverage is distinct from semantic document extraction. The optional semantic fixture/comparison below remains useful for compatibility and does not run automatically.
+
 The repository root maintains a template; the inner `AgenticFusionTemplate/` is the product. Existing `Project.md` current-state reading, indexed context/history, `project-resources` canonical skills plus generated native adapters, context character budgets, application checkpoints, shared Claude plugin/Codex discovery and updater fingerprint ownership all serve independent purposes and remain. Repeated project-resource instructions in the two client entrypoints are consolidated into the always-read shared guide; no canonical knowledge, history or exception is summarized or relocated. There was no large redundant discovery index whose removal would preserve its purpose. No Graphify MCP server, watcher, global installer hooks or second skill tree is introduced.
 
 Reviewed upstream: [Graphify source at the inspected commit](https://github.com/Graphify-Labs/graphify/tree/32836e2b92d7e5e65f709f6d920e4c13af5e59f6), package `graphifyy==0.9.126`. Its default branch was `v8`; raw `main` documents described a different release, so implementation decisions use the pinned implementation. Review covered `__main__.py` (global skill auto-refresh opt-out), `cli.py` (extract/query dispatch), `detect.py` (file classification, exclusions, MD5 semantic/AST manifest), `cache.py` (persistent extraction caches), `rcfile.py`, `paths.py`, `llm.py` and the shared skill's update procedure. Relevant verified contracts:
@@ -19,6 +21,7 @@ Reviewed upstream: [Graphify source at the inspected commit](https://github.com/
 
 ```powershell
 python -X utf8 -B Benchmarking/Test-Graphify.py
+python -X utf8 -B Benchmarking/Test-GraphifyPortable.py
 # Optional actual installed CLI; uses a localhost deterministic provider, no paid inference:
 python -X utf8 -B Benchmarking/Test-Graphify.py --executable PATH/TO/graphify.exe
 python -X utf8 -B Benchmarking/Test-PortablePackage.py

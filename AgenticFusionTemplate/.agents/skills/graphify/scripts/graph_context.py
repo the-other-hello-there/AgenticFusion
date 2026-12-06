@@ -20,7 +20,9 @@ GRAPHIFY_VERSION = "0.9.126"
 SUFFIXES = set(".md .mdx .txt .rst .html .pdf .docx .xlsx .py .ps1 .js .jsx .ts .tsx .c .cpp .h .hpp .cs .go .rs .java .kt .rb .sh .json .yaml .yml .toml".split())
 BLOCKED = set(".git .local .completion-guard .updater .codex .claude .graphify .aws .ssh credentials secrets graphify-out __pycache__ node_modules .venv venv cache logs log sessions".split()) | {"Output CAD", "Reference CAD"}
 SECRET_NAMES = {".credentials.json", ".claude.json", "auth.json", "credentials.json", "secrets.json", "token.json", "tokens.json", "providers.json", "secret.txt", "secrets.txt", "password.txt", "passwords.txt", "token.txt", "credentials.txt"}
-GENERATED_NAMES = {".skill-registration.json", "Graphify.json"}
+GENERATED_NAMES = {".skill-registration.json", "Graphify.json", "Graphify.settings.json"}
+DEFAULT_SETTINGS = {"schema": 1, "graphify_version": GRAPHIFY_VERSION, "runtime": None, "query": {"budget": 1200, "depth": 2, "max_chars": 6000}, "passage_chars": 700, "presets": {}}
+TEXT_SUFFIXES = set('.md .mdx .txt .rst .html .ps1 .json .toml .yaml .yml'.split())
 DEFAULT_ROOTS = ["Project.md", "Project/Context", "Project/skills", "Project/scripts", "Project-History", ".agents/skills", "Agentic-Fusion.md", "AGENTS.md", "CLAUDE.md", "FDM-Slicing.md", "DfAM.md", "Printers.json"]
 FALLBACK = "Use Project.md links, canonical skills and targeted text search; verify live CAD through Fusion MCP."
 MAX_FILE = 2 * 1024 * 1024
@@ -65,6 +67,29 @@ def load_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+def settings(root, path):
+    data = load_json(path) if path.exists() else json.loads(json.dumps(DEFAULT_SETTINGS))
+    if not isinstance(data, dict) or set(data) != set(DEFAULT_SETTINGS) or data.get('schema') != 1:
+        raise Unavailable('Unsupported project Graphify settings.')
+    if data['graphify_version'] != GRAPHIFY_VERSION:
+        raise Unavailable('Project/runtime version requires compatibility review; do not rewrite the project setting automatically.')
+    if data['runtime'] is not None:
+        if not isinstance(data['runtime'], str):
+            raise Unavailable('Runtime must be a project-relative interpreter path or null.')
+        safe_path(root, data['runtime'])
+    q = data['query']
+    if (not isinstance(q, dict) or set(q) != {'budget', 'depth', 'max_chars'} or
+            any(type(v) is not int for v in q.values()) or
+            not 200 <= q['budget'] <= 4000 or not 1 <= q['depth'] <= 3 or not 500 <= q['max_chars'] <= 12000):
+        raise Unavailable('Project query bounds are invalid.')
+    if type(data['passage_chars']) is not int or not 200 <= data['passage_chars'] <= 1500:
+        raise Unavailable('Passage size must be 200–1500 characters.')
+    if (not isinstance(data['presets'], dict) or len(data['presets']) > 50 or
+            not all(isinstance(k, str) and 0 < len(k) <= 100 and isinstance(v, str) and 0 < len(v) <= 1000 for k, v in data['presets'].items())):
+        raise Unavailable('Named queries must be short project-owned questions.')
+    return data
+
+
 class Context:
     def __init__(self, project):
         self.root = Path(project).resolve(strict=True)
@@ -86,10 +111,14 @@ class Context:
             if not isinstance(self.config[key], list) or len(self.config[key]) > 100 or not all(isinstance(s, str) and s for s in self.config[key]):
                 raise Unavailable("Scope must contain short lists of relative paths/globs.")
         self.config_hash = digest(json.dumps(self.config, sort_keys=True).encode())
+        self.settings_path = safe_path(self.root, '.local/template-maintenance/Graphify.settings.json' if self.repository else 'Project/Graphify.settings.json')
+        self.settings = settings(self.root, self.settings_path)
+        self.settings_hash = digest(json.dumps(self.settings, sort_keys=True).encode())
 
     def config_is_current(self):
         current = load_json(self.config_path) if self.config_path.exists() else self.defaults
-        return digest(json.dumps(current, sort_keys=True).encode()) == self.config_hash
+        return (digest(json.dumps(current, sort_keys=True).encode()) == self.config_hash and
+                digest(json.dumps(settings(self.root, self.settings_path), sort_keys=True).encode()) == self.settings_hash)
 
     def files(self):
         selected = {}
@@ -171,7 +200,8 @@ class Context:
         graph = self.output / "graph.json"
         hashes = {p: digest(v) for p, v in files.items()}
         current = (self.config_is_current() and receipt["schema"] == 1 and receipt["location"] == digest(str(self.root).encode()) and receipt["config"] == self.config_hash and receipt["sources"] == hashes and receipt["helper"] == digest(Path(__file__).read_bytes()) and graph.is_file() and graph.stat().st_size <= 32 * 1024 * 1024 and receipt["graph"] == digest(graph.read_bytes()))
-        return {"state": "fresh" if current and not receipt["pending"] else "partial" if current else "stale", "sources": len(files), "pending_count": len(receipt["pending"]), "pending": receipt["pending"][:10], "graphify": receipt["version"]}
+        current = current and receipt.get('settings', digest(json.dumps(DEFAULT_SETTINGS, sort_keys=True).encode())) == self.settings_hash
+        return {"state": "fresh" if current and not receipt["pending"] else "partial" if current else "stale", "sources": len(files), "pending_count": len(receipt["pending"]), "pending": receipt["pending"][:10], "graphify": receipt["version"], "mode": receipt.get('mode', 'legacy'), "semantic_inference": receipt.get('mode') == 'semantic'}
 
     def snapshot(self, files):
         ownership = self.state / "snapshot.json"
@@ -256,11 +286,124 @@ def run_cli(ctx, command, env, timeout):
     return result.returncode, output, log, round(time.monotonic() - started, 3)
 
 
+def runtime_selection(ctx, explicit):
+    if explicit:
+        return explicit
+    configured = ctx.settings['runtime']
+    if configured:
+        path = safe_path(ctx.root, configured)
+        if not path.is_file():
+            raise Unavailable('Project runtime missing; recreate its environment on this device. No fallback was selected.')
+        return str(path)
+    for relative in ('Project/.graphify/venv/Scripts/python.exe', 'Project/.graphify/venv/bin/python'):
+        path = safe_path(ctx.root, relative)
+        if path.is_file():
+            return str(path)
+    return None
+
+
+def passages(relative, raw, size):
+    """Literal bounded fragments with line/column citations, including long lines."""
+    text = raw.decode('utf-8-sig')
+    file_id = 'source_' + digest(relative.encode())[:24]
+    nodes = [{'id': file_id, 'label': relative, 'file_type': 'document', 'node_kind': 'page',
+              'source_file': relative, 'source_location': 'L1'}]
+    edges = []
+    for number, line in enumerate(text.splitlines(keepends=True), 1):
+        for offset in range(0, len(line), size):
+            fragment = line[offset:offset + size]
+            if not fragment.strip():
+                continue
+            ident = file_id + '_L%d_C%d' % (number, offset + 1)
+            location = 'L%d:C%d' % (number, offset + 1)
+            nodes.append({'id': ident, 'label': fragment, 'file_type': 'document', 'node_kind': 'source_passage',
+                          'source_file': relative, 'source_location': location})
+            edges.append({'source': file_id, 'target': ident, 'relation': 'contains', 'confidence': 'EXTRACTED',
+                          'weight': 1.0, 'source_file': relative, 'source_location': location})
+            if len(nodes) > 20000:
+                raise Unavailable('Too many source passages; narrow the document scope.')
+    return nodes, edges
+
+
+def structural_extract(corpus, state, size, destination):
+    # Called in the verified Graphify interpreter, with the parent's operation lock.
+    from importlib.metadata import version
+    from graphify.extract import extract, _DISPATCH
+    if version('graphifyy') != GRAPHIFY_VERSION:
+        raise Unavailable('Recreate the project runtime with the reviewed Graphify version.')
+    owned = load_json(state / 'snapshot.json')
+    files = {p: safe_path(corpus, p).read_bytes() for p in owned}
+    if any(digest(data) != owned[p] for p, data in files.items()):
+        raise Unavailable('Snapshot changed before structural extraction.')
+    result = extract([corpus / p for p in files if Path(p).suffix.lower() in _DISPATCH],
+                     root=corpus, cache_root=state, parallel=False, max_workers=1)
+    if result.get('failed_sources'):
+        raise Unavailable('Structural extraction has failed sources; previous receipt retained.')
+    nodes = []
+    for item in result['nodes']:
+        node = dict(item)
+        source = str(node.get('source_file', '')).replace('\\', '/')
+        if source.startswith(corpus.as_posix() + '/'):
+            source = source[len(corpus.as_posix()) + 1:]
+        if source in files:
+            node['source_file'] = source
+            nodes.append(node)
+    ids = {n['id'] for n in nodes}
+    edges = [e for e in result['edges'] if e['source'] in ids and e['target'] in ids]
+    for relative, raw in files.items():
+        if Path(relative).suffix.lower() in TEXT_SUFFIXES:
+            try:
+                extra, links = passages(relative, raw, size)
+            except UnicodeError:
+                continue
+            nodes.extend(extra)
+            edges.extend(links)
+            if len(nodes) > 100000:
+                raise Unavailable('Too many graph nodes; narrow project scope.')
+    graph = {'nodes': nodes, 'edges': edges, 'hyperedges': [], 'multigraph': False,
+             'graph': {'mode': 'structural', 'semantic_inference': False, 'graphify_version': GRAPHIFY_VERSION}}
+    if len(json.dumps(graph).encode()) > 32 * 1024 * 1024:
+        raise Unavailable('Structural graph exceeds bounds; narrow project scope.')
+    write_json(destination, graph)
+
+
+def refresh_structural(ctx, files, args):
+    if ctx.status(files).get('mode') == 'structural' and ctx.status(files)['state'] == 'fresh':
+        return dict(ctx.status(files), refreshed=False)
+    env = environment(ctx)
+    cli = executable(runtime_selection(ctx, args.executable), env)
+    if len(cli) < 3 or cli[-2:] != ['-m', 'graphify']:
+        raise Unavailable('Select the Graphify environment interpreter with --executable for structural extraction.')
+    ctx.snapshot(files)
+    candidate = ctx.output / ('structural-' + uuid.uuid4().hex + '.json')
+    # Never import Graphify into the agent's unrelated interpreter or mutate its environment.
+    program = ('import importlib.util,sys;from pathlib import Path;'
+               's=importlib.util.spec_from_file_location("shared_graph_context",sys.argv[1]);'
+               'm=importlib.util.module_from_spec(s);s.loader.exec_module(m);'
+               'm.structural_extract(Path(sys.argv[2]),Path(sys.argv[3]),int(sys.argv[4]),Path(sys.argv[5]))')
+    code, _, log, seconds = run_cli(ctx, [*cli[:-2], '-B', '-c', program, str(Path(__file__).resolve()),
+                                        str(ctx.corpus), str(ctx.state), str(ctx.settings['passage_chars']), str(candidate)], env, 1800)
+    if code or not candidate.is_file():
+        raise Unavailable('Structural extraction failed; retained log: ' + log.relative_to(ctx.root).as_posix())
+    if not ctx.config_is_current() or ctx.files()[0] != files:
+        raise Unavailable('Sources/settings changed; no freshness receipt advanced.')
+    graph = load_json(candidate)
+    represented = {n['source_file'] for n in graph['nodes']}
+    pending = sorted(set(files) - represented)
+    os.replace(candidate, ctx.output / 'graph.json')
+    receipt = {'schema': 1, 'version': GRAPHIFY_VERSION, 'location': digest(str(ctx.root).encode()),
+               'config': ctx.config_hash, 'settings': ctx.settings_hash, 'sources': {p: digest(v) for p, v in files.items()},
+               'helper': digest(Path(__file__).read_bytes()), 'graph': digest((ctx.output / 'graph.json').read_bytes()),
+               'pending': pending, 'mode': 'structural', 'seconds': seconds, 'log': log.relative_to(ctx.root).as_posix()}
+    write_json(ctx.state / 'receipt.json', receipt)
+    return ctx.status(files)
+
+
 def refresh(ctx, files, args):
     if args.semantic and not (args.allow_inference and args.backend and args.model):
         raise Unavailable("Semantic extraction needs explicit inference approval plus a named backend and model.")
     env = environment(ctx, args.semantic)
-    cli = executable(args.executable, env)
+    cli = executable(runtime_selection(ctx, args.executable), env)
     ctx.snapshot(files)
     command = [*cli, "extract", str(ctx.corpus), "--no-cluster", "--no-dedup", "--no-gitignore", "--max-workers", "1", "--max-concurrency", "1"]
     command += ["--backend", args.backend, "--model", args.model] if args.semantic else ["--code-only"]
@@ -297,6 +440,7 @@ def refresh(ctx, files, args):
         if entry.get(key) != hashlib.md5(data, usedforsecurity=False).hexdigest() or (relative not in represented and not (key == "ast_hash" and entry.get("ast_empty") is True)):
             pending.append(relative)
     receipt = {"schema": 1, "version": GRAPHIFY_VERSION, "location": digest(str(ctx.root).encode()), "config": ctx.config_hash, "sources": {p: digest(v) for p, v in files.items()}, "helper": digest(Path(__file__).read_bytes()), "graph": digest(graph_path.read_bytes()), "pending": pending, "seconds": seconds, "mode": "semantic" if args.semantic else "code-only", "log": log.relative_to(ctx.root).as_posix()}
+    receipt['settings'] = ctx.settings_hash
     write_json(ctx.state / "receipt.json", receipt)
     return ctx.status(files)
 
@@ -305,26 +449,38 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["init", "scope", "status", "refresh", "query"])
     parser.add_argument("question", nargs="?")
-    parser.add_argument("--project-dir", default=".")
+    parser.add_argument("--project-dir", default=str(Path(__file__).resolve().parents[4]))
     parser.add_argument("--executable")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--code-only", action="store_true")
     mode.add_argument("--semantic", action="store_true")
+    mode.add_argument("--structural", action="store_true")
     parser.add_argument("--allow-inference", action="store_true")
     parser.add_argument("--backend", choices=["ollama", "openai", "claude", "gemini"])
     parser.add_argument("--model")
-    parser.add_argument("--budget", type=int, default=1200)
-    parser.add_argument("--max-chars", type=int, default=6000)
+    parser.add_argument("--budget", type=int)
+    parser.add_argument("--depth", type=int)
+    parser.add_argument("--max-chars", type=int)
+    parser.add_argument("--preset")
     args = parser.parse_args(argv)
     try:
-        if not 200 <= args.budget <= 4000 or not 500 <= args.max_chars <= 12000:
-            raise Unavailable("Query bounds: budget 200–4000; max-chars 500–12000.")
         ctx = Context(args.project_dir)
+        for name in ('budget', 'depth', 'max_chars'):
+            if getattr(args, name) is None:
+                setattr(args, name, ctx.settings['query'][name])
+        if not 200 <= args.budget <= 4000 or not 1 <= args.depth <= 3 or not 500 <= args.max_chars <= 12000:
+            raise Unavailable('Query bounds: budget 200–4000; depth 1–3; max-chars 500–12000.')
+        if args.preset:
+            if args.question or args.preset not in ctx.settings['presets']:
+                raise Unavailable('Choose one project query preset or a literal question.')
+            args.question = ctx.settings['presets'][args.preset]
         files, omitted = ctx.files()
         with ctx.locked():
             if args.action == "init":
                 if not ctx.config_path.exists():
                     write_json(ctx.config_path, ctx.config)
+                if not ctx.settings_path.exists():
+                    write_json(ctx.settings_path, ctx.settings)
                 if not ctx.repository and safe_path(ctx.root, "Project.md").is_file():
                     project = safe_path(ctx.root, "Project.md")
                     original = project.read_bytes()
@@ -332,6 +488,9 @@ def main(argv=None):
                     if "](Project/Graphify.json)" not in text:
                         with project.open("ab") as stream:
                             stream.write(b"\n- [Optional Graphify scope](Project/Graphify.json)\n")
+                    if '](Project/Graphify.settings.json)' not in text:
+                        with project.open('ab') as stream:
+                            stream.write(b'\n- [Optional Graphify settings](Project/Graphify.settings.json)\n')
                 print("Scope configured; no extraction: " + ctx.config_path.relative_to(ctx.root).as_posix())
             elif args.action == "scope":
                 result = {"included": [], "omitted": {}, "included_count": len(files), "omitted_count": len(omitted), "bytes": sum(map(len, files.values())), "truncated": False}
@@ -348,17 +507,16 @@ def main(argv=None):
             elif args.action == "status":
                 print(json.dumps(ctx.status(files), ensure_ascii=False)[:args.max_chars])
             elif args.action == "refresh":
-                if not (args.code_only or args.semantic):
-                    raise Unavailable("Choose --code-only or explicitly approved --semantic extraction.")
-                print(json.dumps(refresh(ctx, files, args), ensure_ascii=False)[:args.max_chars])
+                result = refresh(ctx, files, args) if args.code_only or args.semantic else refresh_structural(ctx, files, args)
+                print(json.dumps(result, ensure_ascii=False)[:args.max_chars])
             else:
                 if not args.question or len(args.question) > 1000 or args.question.startswith("-"):
                     raise Unavailable("Supply a short discovery question, not CLI options.")
                 if ctx.status(files)["state"] != "fresh":
                     raise Unavailable("Graph is absent, stale or incomplete.")
                 env = environment(ctx)
-                cli = executable(args.executable, env)
-                code, output, log, _ = run_cli(ctx, [*cli, "query", args.question, "--graph", str(ctx.output / "graph.json"), "--budget", str(args.budget), "--depth", "2", "--no-doc-demotion"], env, 30)
+                cli = executable(runtime_selection(ctx, args.executable), env)
+                code, output, log, _ = run_cli(ctx, [*cli, "query", args.question, "--graph", str(ctx.output / "graph.json"), "--budget", str(args.budget), "--depth", str(args.depth), "--no-doc-demotion"], env, 30)
                 if code:
                     raise Unavailable("Graph query unavailable/no match; log: " + log.relative_to(ctx.root).as_posix())
                 if ctx.files()[0] != files or ctx.status(files)["state"] != "fresh":

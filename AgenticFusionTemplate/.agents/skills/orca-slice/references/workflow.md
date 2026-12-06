@@ -11,6 +11,8 @@ Follow the shared [application-session lifecycle](../../application-session/refe
 | Intent and exceptions | `Project.md` supplies function, loads, critical geometry, orientation and version purpose. Apply `FDM-Slicing.md`; record a design-intent exception by rule ID and reason. |
 | Job coordination | `orca-slice` handles user slicer choice, headless preparation/slicing, non-disruptive UI preview and durable results through this workflow. |
 | Native settings | [Settings](settings.md) translates policy, resolves feature conflicts and checks effective values. |
+| Current-device profiles | [Profile resolution](profiles.md) reads the selected installation and applies project-local choices; historical snapshots are optional evidence. |
+| Samples and native plates | [Test jobs](test-jobs.md) handles capability-checked multi-plate delivery and independent serialized/toolpath readback. |
 | Adaptive layers | [Layer height](layer-height.md) generates/verifies the required smoothed height schedule, shell coverage, support compatibility and flow. |
 | Conditional support detail | Read [support materials](support-materials.md) only to propose/apply a second interface material or diagnose swap-layer effects. |
 | Application mechanics | [Startup](startup.md) covers discovery, Store/desktop activation, UI access and optional MCP. |
@@ -28,8 +30,9 @@ flowchart TD
     C --> D[Resolve fit test, structural test or user-declared final]
     D --> E{CAD or hardware facts missing?}
     E -->|Yes| F[Use fusion-print or printer-library as needed]
-    F --> G[Build job-local settings from user rules]
-    E -->|No| G
+    F --> PC[Verify current-device profiles and record project choices]
+    E -->|No| PC
+    PC --> G[Build job-local settings from user rules]
     G --> H[Apply settings and smoothed layer-height procedures]
     H --> I{Second support-interface material?}
     I -->|Proposed| J[Prepare compatible plan and obtain specific approval]

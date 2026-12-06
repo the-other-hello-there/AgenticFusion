@@ -4,6 +4,8 @@ Read when building/changing a print setup. `FDM-Slicing.md` is the policy author
 
 ## Translate the user rules
 
+Before reusing an embedded-profile 3MF, reconcile it with this project's current device, printer/nozzle/material and selected slicer through [profile resolution](profiles.md). `--embedded-profiles` confirms a prepared current-job input; it does not validate historical profiles for another device. Keep selections/overrides inside the project and native/global defaults unchanged.
+
 | Policy | Candidate native controls | Evidence needed |
 | --- | --- | --- |
 | R1/R2: surfaces versus adjacent layers | `top_surface_pattern`, `bottom_surface_pattern`, `internal_solid_infill_pattern` | Concentric exposed skins and linear adjacent internal-solid paths on every relevant local shell. Do not set sparse infill to 100% to create solid shell layers. |

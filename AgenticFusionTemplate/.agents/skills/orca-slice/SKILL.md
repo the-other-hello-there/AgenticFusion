@@ -18,6 +18,8 @@ Ask which found slicer to use, even with one result. An unambiguous slicer named
 Load the needed procedure:
 
 - [Settings and verification](references/settings.md): translate user rules into actual supported settings, resolve feature conflicts, apply job-local overrides and read back effective values.
+- [Current-device profiles](references/profiles.md): resolve selected native inheritance/includes into a job-local snapshot; historical profiles need revalidation.
+- [Test jobs and readback](references/test-jobs.md): functional samples, supported native multi-plate delivery and independent slice verification.
 - [Layer height](references/layer-height.md): apply R12 adaptive height plus smoothing; verify the saved schedule, shell coverage, support compatibility and flow.
 - [Support materials](references/support-materials.md): only when proposing/applying a second interface material or diagnosing weak swap layers. Prepare the plan before requesting its required approval.
 - [Startup and UI access](references/startup.md): automatic startup-dialog dismissal, discovery/launch problems, Store activation, background controls and optional MCP. Check `dialog_cleanup` and resolve reported blockers before preview; a GUI's embedded MCP is not headless.
