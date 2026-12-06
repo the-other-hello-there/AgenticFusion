@@ -1,5 +1,7 @@
 # Agentic Fusion benchmarks
 
+For optional context-retrieval efficiency checks without CAD or model calls, see [Graphify verification](Graphify.md). These checks are separate from the native modeling benchmark below.
+
 Run `Run-Benchmark.bat` from this folder for a guided Windows benchmark. It copies the distributable template into `Benchmarking/.runs/`, checks both launchers in fresh copies, opens the selected agent, and guides B1-B7 with a timer and results fields. At the end it asks whether to append results under `vYYYY-MM-DD`, then deletes the temporary local copy after the agent window is closed. Use a disposable Fusion project; Fusion cloud documents are outside the local copy.
 
 ## Benchmark prompts
@@ -101,3 +103,8 @@ The portable module's 50 files were audited for repeated instructions, overlappi
 The entry file plus shared guide shrank from 10,614 to 8,700 decoded characters for Codex (18.0%) and from 11,803 to 9,951 for Claude (15.7%), excluding project-specific context and runtime-provided skill metadata. No distributed files were added or removed; Git history was retained.
 
 Validation: all 58 regression tests passed, along with both fresh-copy launcher checks, guarded dispatch and installed CLI discovery. The combined setup check now verifies all shipped files, excludes injected runtime leftovers, and preserves customized instructions, a skill reference, launchers, project context, slicing preferences, printer definitions and review policy. Local links/anchors, context budgets, JSON/TOML and Python/PowerShell syntax passed; all skill discovery metadata is unchanged. Live Fusion modeling, slicing and paid-model behavior were not exercised by this audit.
+
+## Portable shared workflow checks
+
+- `py -3 -B Benchmarking/Test-SlicerProfiles.py`: current-device overrides, included templates, corrupt-profile refusal, source immutability and project-contained UTF-8 job snapshots.
+- `py -3 -B Benchmarking/Test-GraphifyPortable.py`: project-owned settings, complete long-line citations, source-change fault injection and real local structural extraction/query/relocation when the reviewed test runtime is available. Missing runtime skips only the real-package case; do not count it as verified on that device.
