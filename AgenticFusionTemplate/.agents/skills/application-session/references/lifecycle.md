@@ -39,6 +39,16 @@ Do not close the AI agent before its final handoff is recorded/reported, and do 
 
 ## Runtime helper
 
+### Resource-aware early checkpoints
+
+`Status` also reports current-device memory pressure and per-process private/working-set bytes plus cumulative CPU seconds when available. Compare CPU deltas for the same PID/start time and current-run progress before diagnosing a hang; busy Fusion may legitimately stop answering UI/MCP requests. Do not query UI automation repeatedly during a known busy native build. Record representative stage timings in project context and use them for the next bounded run, rather than a previous device's duration.
+
+Memory warnings are checkpoint suggestions, not restart commands or a diagnosis that Fusion caused pressure. Defaults warn below 10% available RAM or at/above 90% commit usage. These are configurable heuristics, not universal safe limits. Invalid/unavailable counters remain unknown. Quiet status checks create no dialog, cursor/focus change or background child console. The existing watcher reads this status; only the existing 12-hour deadline follows its established notice/approval flow.
+
+To tune/disable the heuristic, author `Project/Context/Application-Health.json`, link it from `Project.md`, and use `{"schema":1,"enabled":true,"min_available_fraction":0.1,"max_commit_fraction":0.9}`. Fractions must be between zero and one. This project-owned policy is shared by both agents; re-evaluate it with measured workloads on a new device. Keep launch/deadline runtime observations separate from these authored settings. Never adjust machine-wide memory settings, kill processes or override the 12-hour/restart approval policy in response to a warning.
+
+### Process identity and restoration
+
 The PowerShell helper has no Python/package requirement. It stores per-project runtime state outside the portable folder. `Status` is read-only toward applications. `Register -StartMonitor` tracks exact PID, executable and OS start time and starts one hidden watcher per project. The watcher polls every 30 seconds, queues a due state and shows one non-modal notice per process; it never closes applications, edits CAD or fabricates a semantic checkpoint. Launcher `--setup-only` starts no watcher.
 
 Ordinary `Status` also leaves runtime files unchanged, so a read-only agent check does not need to rewrite profile state. Registration, checkpointing and the already-running watcher own their state updates.

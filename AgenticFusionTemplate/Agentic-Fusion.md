@@ -6,6 +6,8 @@ Read this guide for every Fusion task in Claude Code or Codex. The launcher crea
 
 At session start, read `Project.md`'s `Current state` for intent, interfaces, parameters, decisions, document names, and open items. If absent, scan headings and read only relevant sections. Then route the request:
 
+Use optional `graphify` only when its existing fresh index makes unfamiliar cross-file discovery cheaper; otherwise read/search directly.
+
 Check the shared [application-session](.agents/skills/application-session/SKILL.md) status at startup, before substantial app work, after long operations and before yielding. Close unused task documents/windows after save/ownership checks. Checkpoint live work at verified milestones and before agent usage exhaustion. At 11.5 hours prepare maintenance; at 12 hours stop new work in that application, save/verify, perform full context-preserving cleanup and request safe-restart approval. After approval restart/reconnect/restore automatically and verify before resuming. Keep ongoing tasks in `Project.md`; preserve user work and never force-quit to satisfy the deadline. AI-agent processes and unrelated user applications are excluded.
 
 | Condition | Action |
@@ -35,6 +37,7 @@ Re-read an authored file after editing it in the same session.
 
 ## Folder and launcher rules
 
+- Keep all authored settings, selections and overrides inside this project, shared by both agents. Resolve resources from the current project root; discover installed applications and verify account/hardware capabilities on each device. Inspect installed native configuration read-only as input, and record the project's choices locally. Historical profiles, cached graphs, copied environments and old runtime identities require revalidation/recreation after relocation; never change global defaults to configure a project.
 - Copy both launchers, `Agentic-Fusion.md`, `FDM-Slicing.md`, `Printers.json`, `CLAUDE.md`, `AGENTS.md`, `.agents/` (shared skills and Claude plugin), `.mcp.json`, `settings.json`, and `.codex/` together. Either launcher accepts a dragged project folder and copies missing files without replacing context or an existing printer library. Orca startup is opt-in through `orca-slice`; ordinary Fusion startup does not need Python or a slicer.
 - Keep the source migration package runtime-only: launcher/configuration files, shared instructions and on-demand skill resources. Maintenance tests, assessments, backups and generated agent data stay outside it. Copied design projects may add their own verified `Project.md`, inputs and job outputs.
 - Both agents may create useful design-specific skills and context within authorized work. Keep canonical skills in `Project/skills/project-<name>/` and supporting context in `Project/Context/`, indexed by root `Project.md`. Use `project-resources` to create/register them; its generated discovery entries contain metadata and a link, not duplicate procedures. Follow indexed project skills when relevant. Keep template guides/skills generic, and preserve existing project additions without relocating or replacing them automatically.

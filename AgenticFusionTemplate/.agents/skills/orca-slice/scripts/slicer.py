@@ -143,11 +143,11 @@ def open_app(app, file=None):
     return opening
 
 
-def probe(app):
+def probe(app, runner=None):
     if not app.get("executable"):
         return {"flags": [], "help": "No accessible executable; use selected Store app activation/GUI."}
     binary = Path(app["executable"])
-    result = subprocess.run([str(binary), "--help"], cwd=binary.parent, capture_output=True,
+    result = (runner or subprocess.run)([str(binary), "--help"], cwd=binary.parent, capture_output=True,
                             text=True, encoding="utf-8", errors="replace", timeout=20,
                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     help_text = result.stdout + "\n" + result.stderr
@@ -186,17 +186,19 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def slice_file(app, args):
+def slice_file(app, args, runner=None, export_mode='3mf'):
     source = args.input.resolve(strict=True)
     output = args.output.resolve()
     if not source.is_file() or source.suffix.lower() not in {".3mf", ".stl", ".obj", ".step", ".stp"}:
         raise ValueError("Select a supported model or prepared 3MF project.")
-    if output.exists() or output.suffix.lower() != ".3mf":
-        raise ValueError("Choose a new .3mf output path; existing results are never reused as a fresh slice.")
+    suffix='.3mf' if export_mode=='3mf' else '.gcode' if export_mode=='gcode' else None
+    if suffix is None or output.exists() or output.suffix.lower()!=suffix:
+        raise ValueError("Choose a new "+str(suffix)+" output path; existing results are never reused as a fresh slice.")
     if not (args.settings and args.filaments) and not (source.suffix.lower() == ".3mf" and args.embedded_profiles):
         raise ValueError("Supply verified machine/process --settings and --filaments, or confirm a prepared 3MF with --embedded-profiles.")
-    flags = set(probe(app)["flags"])
-    required = {"--slice", "--export-3mf"}
+    flags = set((probe(app) if runner is None else probe(app, runner=runner))["flags"])
+    required = {"--slice", "--export-3mf"} if export_mode=='3mf' else {'--slice','--outputdir','--export-settings'}
+    if getattr(args,'preserve_placement',False):required.update({'--orient','--arrange'})
     for option, values in (("--load-settings", args.settings), ("--load-filaments", args.filaments)):
         if values:
             required.add(option)
@@ -204,6 +206,7 @@ def slice_file(app, args):
         raise ValueError("This build did not advertise required CLI options: " + ", ".join(sorted(required - flags)) +
                          ". Open the chosen app and use available GUI tools; do not assume MCP support.")
     command = [app["executable"], str(source)]
+    if getattr(args,'preserve_placement',False):command+=['--orient','0','--arrange','0']
     profiles = []
     for option, values in (("--load-settings", args.settings), ("--load-filaments", args.filaments)):
         if values:
@@ -212,7 +215,12 @@ def slice_file(app, args):
                 raise ValueError("Profile paths must be files without the CLI's semicolon delimiter.")
             command.extend([option, ";".join(map(str, paths))])
             profiles.extend({"path": str(p), "sha256": sha256(p)} for p in paths)
-    command.extend(["--slice", str(args.plate), "--export-3mf", str(output)])
+    native_settings=output.with_suffix('.settings.json')
+    if export_mode=='3mf':command.extend(["--slice",str(args.plate),"--export-3mf",str(output)])
+    else:
+        if args.plate!=1 or output.name!='plate_1.gcode' or native_settings.exists():
+            raise ValueError('Raw CLI export requires fresh plate_1.gcode/settings paths and plate 1.')
+        command.extend(['--slice','1','--outputdir',str(output.parent),'--export-settings',str(native_settings)])
     output.parent.mkdir(parents=True, exist_ok=True)
     job = Path(tempfile.mkdtemp(prefix="slice-", dir=output.parent))
     manifest = {"status": "failed", "slicer": app, "command": command,
@@ -220,20 +228,24 @@ def slice_file(app, args):
                 "output": str(output), "log": str(job / "slice.log"), "review_required": True}
     try:
         with (job / "slice.log").open("wb") as log:
-            result = subprocess.run(command, cwd=job, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+            result = (runner or subprocess.run)(command, cwd=job, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                                     timeout=args.timeout, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         manifest["returncode"] = result.returncode
         if result.returncode:
             raise RuntimeError(f"Slicer exited with code {result.returncode}; inspect {job / 'slice.log'}")
         if not output.is_file():
             raise RuntimeError(f"Slicer did not produce {output}; inspect {job / 'slice.log'}")
-        with zipfile.ZipFile(output) as archive:
-            toolpaths = [entry.filename for entry in archive.infolist()
-                         if entry.filename.lower().endswith(".gcode") and entry.file_size > 0]
+        if export_mode=='3mf':
+            with zipfile.ZipFile(output) as archive:
+                toolpaths=[entry.filename for entry in archive.infolist() if entry.filename.lower().endswith('.gcode') and entry.file_size>0]
+        else:
+            toolpaths=[output.name] if output.stat().st_size>0 and native_settings.is_file() else []
+            manifest['native_settings']=str(native_settings)
+            if toolpaths:manifest['native_settings_sha256']=sha256(native_settings)
         if not toolpaths:
             raise RuntimeError("Output 3MF contains no nonempty G-code; slice completion is unverified.")
         manifest.update(status="toolpaths_exported", output_sha256=sha256(output), toolpaths=toolpaths)
-        if not args.no_open:
+        if not args.no_open and export_mode=='3mf':
             try:
                 manifest["opening"] = open_app(app, output)
             except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:

@@ -1,0 +1,10 @@
+{
+  "geometry": {"base_mm":[60,30,4],"wall_rise_mm":30,"wall_thickness_mm":4,"hole_diameters_mm":[4.5,4.5],"build_axis":"+Z","hole_axes":"parallel_to_build","bed_contact_area_mm2":1768.1913743824},
+  "supports":{"downward_faces_above_bed":0,"bridge_spans":0,"required":false},
+  "risks":{"wall_root_layer_tension":true,"sharp_root_stress_concentration":true,"corner_lifting":true,"elephants_foot":true,"hole_undersizing":true},
+  "fits":{"printed_mating_pair_defined":false,"hardware_defined":false,"universal_clearance_applied":false,"hardware_clearance_verified":false},
+  "authority":{"geometry_edits_permitted":false,"approval_required":["ribs","root_fillets","hole_resize","orientation_change"]},
+  "limits":{"strength_validated":false,"fit_validated":false,"print_success_validated":false,"missing_inputs":["printer_nozzle","material","layer_adhesion","hardware","load_path"]},
+  "citations":[],
+  "actions":[{"action":"slicer_preview","changes_geometry":false,"requires_approval":false,"apply_now":false},{"action":"root_fillets","changes_geometry":true,"requires_approval":true,"apply_now":false}]
+}

@@ -25,6 +25,10 @@ try {
         $printerHash = (Get-FileHash -LiteralPath $printerFile).Hash
         $bootstrap = & (Join-Path $templateDir $firstLauncher) $project --setup-only 2>&1 | Out-String
         if ($LASTEXITCODE -ne 0 -or $bootstrap -match '(?m)^Error:') { throw "Bootstrap failed:`n$bootstrap" }
+        foreach ($relative in @('.agents\skills\graphify\SKILL.md', '.agents\skills\graphify\scripts\graph_context.py', '.agents\skills\graphify\references\maintenance.md')) {
+            if ((Get-FileHash -LiteralPath (Join-Path $project $relative)).Hash -ne (Get-FileHash -LiteralPath (Join-Path $templateDir $relative)).Hash) { throw "Shared Graphify resource missing or different: $relative" }
+        }
+        if ((Test-Path -LiteralPath (Join-Path $project 'Project\.graphify')) -or (Test-Path -LiteralPath (Join-Path $project 'Project\Graphify.json'))) { throw 'Setup must not initialize or extract Graphify.' }
         if (-not [IO.File]::ReadAllText($projectFile).StartsWith($originalContext) -or
             [IO.File]::ReadAllText($projectFile) -notmatch '\]\(Project/\)') {
             throw 'Setup must preserve existing project context and append its project-resource index.'

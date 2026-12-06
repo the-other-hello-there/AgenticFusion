@@ -25,6 +25,7 @@ $env:APPDATA = Join-Path $Project 'Roaming'
 $env:CODEX_INSTALL_DIR = if ($Case -eq 'custom_folder') { Join-Path $Project 'Custom Codex CLI' } else { $null }
 $env:PATH = Join-Path $env:SystemRoot 'System32'
 $env:SETUP_ONLY = if ($Case -eq 'setup_only') { '1' } else { '' }
+$env:FUSION_ONLY = if ($Case -eq 'fusion_only') { '1' } else { '' }
 $env:AGENT = $Agent
 $ProjectDir = $Project; $TemplateDir = Split-Path -Parent $Launcher
 $FusionPath = ''; $ProcessName = 'FixtureFusion'; $McpName = 'fusion'; $McpPort = 27182; $TimeoutSeconds = 1
@@ -91,7 +92,7 @@ if ($Case -eq 'other_present') {
     $env:PATH = "$fakeBin;$env:PATH"
 }
 $resolved = $null
-if ($Case -in @('setup_only','full_start','decline_start')) {
+if ($Case -in @('setup_only','full_start','decline_start','fusion_only')) {
     if ($Case -eq 'decline_start') { function Read-Host([string]$Prompt) { $script:prompts++; return 'n' } }
     Start-AgenticFusion
 } else { $resolved = Confirm-AgentInstallation -Agent $Agent }
@@ -172,6 +173,15 @@ class AgentInstallationChecks(unittest.TestCase):
                 self.assertEqual(result["downloads"], 0)
                 self.assertEqual(result["fusion_lookups"], 0)
                 self.assertEqual(result["invocations"], [])
+
+    def test_fusion_only_bootstrap_never_installs_or_starts_an_agent(self):
+        for agent in ("claude", "codex"):
+            with self.subTest(agent=agent):
+                result = self.case(agent, "fusion_only")
+                self.assertEqual(result["prompts"], 0)
+                self.assertEqual(result["downloads"], 0)
+                self.assertEqual(result["invocations"], [])
+                self.assertGreater(result["fusion_lookups"], 0)
 
     def test_approved_install_continues_same_launch_and_decline_stops_before_fusion(self):
         for agent in ("claude", "codex"):

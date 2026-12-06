@@ -14,17 +14,20 @@ setlocal
 set "SELF=%~f0"
 set "PROJDIR=%~dp0"
 set "SETUP_ONLY="
+set "FUSION_ONLY="
 set "AGENT=claude"
 :parse_args
 if "%~1"=="" goto args_done
 if /I "%~1"=="--setup-only" set "SETUP_ONLY=1"
 if /I "%~1"=="--codex" set "AGENT=codex"
-if /I not "%~1"=="--setup-only" if /I not "%~1"=="--codex" set "PROJDIR=%~1"
+if /I "%~1"=="--fusion-only" set "FUSION_ONLY=1"
+if /I not "%~1"=="--setup-only" if /I not "%~1"=="--codex" if /I not "%~1"=="--fusion-only" set "PROJDIR=%~1"
 shift
 goto parse_args
 :args_done
 set "PS_ARGS=-NoExit"
 if defined SETUP_ONLY set "PS_ARGS="
+if defined FUSION_ONLY set "PS_ARGS="
 powershell.exe -NoProfile -ExecutionPolicy Bypass %PS_ARGS% -Command "$f=[System.IO.File]::ReadAllText($env:SELF); $i=$f.LastIndexOf('#PS_BEGIN'); Invoke-Expression $f.Substring($i)"
 goto :eof
 
@@ -217,6 +220,9 @@ function Initialize-ProjectFiles {
         '.codex\hooks.json', '.agents\hooks\hooks.json', '.agents\scripts\task-complete.ps1',
         '.agents\scripts\application-session.ps1',
         '.agents\scripts\project-resources.ps1',
+        '.agents\skills\graphify\SKILL.md',
+        '.agents\skills\graphify\references\maintenance.md',
+        '.agents\skills\graphify\scripts\graph_context.py',
         '.agents\scripts\watch_fusion.py',
         '.agents\scripts\evidence_gate.py',
         '.agents\skills\project-resources\SKILL.md',
@@ -230,6 +236,8 @@ function Initialize-ProjectFiles {
         '.agents\skills\fusion-model\references\timeline.md',
         '.agents\skills\fusion-model\references\helpers.md',
         '.agents\skills\fusion-model\references\verification.md',
+        '.agents\skills\fusion-model\references\incremental-work.md',
+        '.agents\skills\fusion-model\references\modular-design.md',
         '.agents\skills\fusion-model\references\reference-comparison.md',
         '.agents\skills\fusion-model\scripts\fusion_helpers.py',
         '.agents\skills\fusion-model\references\components.md',
@@ -243,6 +251,8 @@ function Initialize-ProjectFiles {
         '.agents\skills\fusion-print\references\orientation.md',
         '.agents\skills\fusion-print\references\scan.md',
         '.agents\skills\fusion-print\references\improvement.md',
+        '.agents\skills\fusion-print\references\test-coupons.md',
+        '.agents\skills\fusion-print\references\mesh-quality.md',
         '.agents\skills\fusion-repair\SKILL.md',
         '.agents\skills\fusion-repair\references\mcp-and-save.md',
         '.agents\skills\fusion-repair\references\document-state.md',
@@ -251,10 +261,13 @@ function Initialize-ProjectFiles {
         '.agents\skills\orca-slice\references\startup.md',
         '.agents\skills\orca-slice\references\workflow.md',
         '.agents\skills\orca-slice\references\settings.md',
+        '.agents\skills\orca-slice\references\profiles.md',
+        '.agents\skills\orca-slice\references\test-jobs.md',
         '.agents\skills\orca-slice\references\layer-height.md',
         '.agents\skills\orca-slice\references\support-materials.md',
         '.agents\skills\orca-slice\scripts\start_orca.py',
         '.agents\skills\orca-slice\scripts\slicer.py',
+        '.agents\skills\orca-slice\scripts\profiles.py',
         '.agents\skills\orca-slice\scripts\slicer_dialogs.py',
         '.agents\skills\orca-slice\scripts\slicer_windows.ps1',
         '.agents\skills\printer-library\SKILL.md',
@@ -428,8 +441,10 @@ function Start-AgenticFusion {
         # Claude account and runtime data stay in its normal user config, outside the portable folder.
         Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue
     }
-    $agentCommand = Confirm-AgentInstallation -Agent $env:AGENT
-    if (-not $agentCommand) { return }
+    if ($env:FUSION_ONLY -ne '1') {
+        $agentCommand = Confirm-AgentInstallation -Agent $env:AGENT
+        if (-not $agentCommand) { return }
+    }
     Set-Location -LiteralPath $ProjectDir
 
     # Start Fusion if it isn't running.
@@ -480,6 +495,11 @@ function Start-AgenticFusion {
         } catch { Write-Warning "Application tracking needs attention: $($_.Exception.Message) Use application-session before substantial work." }
     }
 
+    if ($env:FUSION_ONLY -eq '1') {
+        if (-not (Test-McpPort -Port $McpPort)) { throw 'Fusion MCP is unavailable. Enable its MCP server before starting a benchmark.' }
+        Write-Output 'Fusion bootstrap ready; no agent launched.'
+        return
+    }
     if ($env:AGENT -eq 'codex') {
         Write-Host "Starting Codex in $ProjectDir" -ForegroundColor Cyan
         & $agentCommand
