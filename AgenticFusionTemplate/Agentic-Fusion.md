@@ -8,6 +8,8 @@ Read `Project.md`'s `Current state` for intent, interfaces, parameters, decision
 
 Use optional `graphify` only when its existing fresh index makes unfamiliar cross-file discovery cheaper; otherwise read/search directly.
 
+Use optional `graphify` only when its existing fresh index makes unfamiliar cross-file discovery cheaper; otherwise read/search directly.
+
 Check the shared [application-session](.agents/skills/application-session/SKILL.md) status at startup, before substantial app work, after long operations and before yielding. Close unused task documents/windows after save/ownership checks. Checkpoint live work at verified milestones and before agent usage exhaustion. At 11.5 hours prepare maintenance; at 12 hours stop new work in that application, save/verify, perform full context-preserving cleanup and request safe-restart approval. After approval restart/reconnect/restore automatically and verify before resuming. Keep ongoing tasks in `Project.md`; preserve user work and never force-quit to satisfy the deadline. AI-agent processes and unrelated user applications are excluded.
 
 | Condition | Action |
@@ -33,7 +35,7 @@ Shared hooks own the fixed offer after a second explicit objection and reminders
 ## Authority and memory
 
 - Priority: `Project.md`'s design intent and function, then generic design rules, then DfAM preferences; ask about conflicts. Assembly symmetry outranks a printing tweak that breaks it.
-- One home per fact: verified project intent, parameters, geometry, document/version names, export provenance, job/slice/calibration results, artifact paths, decisions and open items in `Project.md` or its indexed notes; printer hardware and portable native presets in `Printers.json`; slicing rules and user preferences in `FDM-Slicing.md`; shared priorities here. Task methods belong in the routed skills, broad assessment protocol in `DfAM.md`. Keep prevention in its operating guide even when a failure example lives in repair guidance.
+- One home per fact: verified project intent, parameters, geometry, document/version names, export provenance, job/slice/calibration results, artifact paths, decisions and open items in `Project.md` or its indexed notes; printer hardware and portable native presets in `Printers.json`; slicing rules and user preferences in `FDM-Slicing.md`; shared priorities here. Preventive modeling and MCP methods belong in `fusion-model`, CAD printing methods in `fusion-print`, slicing methods in the relevant shared skill, observed failures/recovery in `fusion-repair`, and broad assessment in `DfAM.md`. Keep prevention in its operating guide even when a failure example lives in repair guidance.
 - Before an edit, connect the requested correction to its controlling cause and a comparison that could reject it. A failed required criterion or latest explicit rejection invalidates that acceptance; keep the obligation active and preserve historical evidence. Distinguish source, probe, live, saved and independent-readback results.
 - Record only verified behavior or user-stated rules. Preserve useful exact errors, numbers, parameter names, and reasons; merge duplicates. Keep project names, dimensions, and history out of generic files, and secrets, account IDs, and personal data out of all context files.
 

@@ -70,7 +70,8 @@ try {
         }
         if ((Test-Path -LiteralPath (Join-Path $project 'Project\.graphify')) -or (Test-Path -LiteralPath (Join-Path $project 'Project\Graphify.json'))) { throw 'Setup must not initialize or extract Graphify.' }
         $updatedContext = [IO.File]::ReadAllText($projectFile)
-        if (-not $updatedContext.StartsWith($originalContext) -or $updatedContext -notmatch '\]\(Project/\)') {
+        if (-not $updatedContext.StartsWith($originalContext) -or
+            $updatedContext -notmatch '\]\(Project/\)') {
             throw 'Setup must preserve existing project context and append its project-resource index.'
         }
         $expected['Project.md'] = (Get-FileHash -LiteralPath $projectFile).Hash
