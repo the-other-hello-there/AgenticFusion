@@ -568,8 +568,8 @@ function Start-AgenticFusion {
     if (-not $agentCommand) {
         if ($env:AGENTIC_REVIEW_TASK) { throw 'Guarded task could not start its primary runtime.' }
         return
-    $agentCommand = Invoke-AgentUpdateCheck -Command $agentCommand
     }
+    $agentCommand = Invoke-AgentUpdateCheck -Command $agentCommand
     Set-Location -LiteralPath $ProjectDir
 
     # Start Fusion if it isn't running.
