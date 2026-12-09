@@ -104,7 +104,7 @@ Verified updates retain recovery copies and a journal under `.updater/backups/`.
 
 The shared [Graphify skill](AgenticFusionTemplate/.agents/skills/graphify/SKILL.md) provides optional cross-file discovery. Use an existing fresh index when it helps; direct source reads and `Project.md` remain authoritative. Structural extraction and queries need no model calls. Semantic extraction and runtime installation require their existing explicit authorization; ordinary startup does not build an index or install Graphify globally.
 
-New project settings use query depth **1**, budget **3000** and maximum output **12000 characters**. Existing `Project/Graphify.settings.json` files remain project-owned: opt in by editing them and refreshing the graph, since a settings change marks it stale. Per-query `--depth`, `--budget` and `--max-chars` overrides remain available within depth 1–3, budget 200–4000 and output 500–12000 characters. Use `--depth 2` for a broader search. See [maintenance and settings](AgenticFusionTemplate/.agents/skills/graphify/references/maintenance.md) for initialization, freshness and refresh commands.
+New project settings use query depth **1**, budget **3000** and maximum output **12000 characters**. Existing `Project/Graphify.settings.json` files remain project-owned: opt in by editing them and refreshing the graph, since a settings change marks it stale. Per-query `--depth`, `--budget` and `--max-chars` overrides remain available within depth 1–3, budget 200–4000 and output 500–12000 characters. Use `--depth 2` for a broader search. Every full cleanup ends with an automatic structural refresh and freshness check for projects that already use Graphify; it never starts paid extraction or installation. See [maintenance and settings](AgenticFusionTemplate/.agents/skills/graphify/references/maintenance.md) for initialization, freshness and refresh commands.
 
 ### Optional slicer discovery and startup
 
@@ -278,6 +278,7 @@ Only the inner template is distributed. Keep benchmark sandboxes, Python caches,
 
 ### v2026.12.09
 
+- Full cleanup automatically runs Graphify structural maintenance and a freshness check in initialized projects, without semantic extraction, inference or installation.
 - Graphify query defaults change to depth 1, budget 3000 and maximum output 12000 characters. Existing project settings remain untouched; per-query overrides and existing bounds remain available. Use depth 2 for a broader search.
 - Reported or rejected CAD, slice and lifecycle faults follow a shared causal hypothesis, predicted correction, disproof check and measured verification. Failed attempts return to planning while preserving the original goal and affected requirements.
 - A persistent failure ledger distinguishes rejected plans from execution failures, retains expected/actual results and follows project-defined escalation limits without resetting history by renaming goals.
