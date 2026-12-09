@@ -292,6 +292,7 @@ Only the inner template is distributed. Keep benchmark sandboxes, Python caches,
 
 ### v2026.12.09
 
+- Full cleanup restructures context storage so each fact has one canonical home reached the same way by both agents, with links instead of copies, topic headings instead of dated catch-alls and updated indexes; application cleanup reuses this single shared procedure.
 - Both launchers check for template updates and a newer Claude Code/Codex CLI before opening the agent, and apply an update only after the user answers yes; declines, missing input, Python or network leave startup unchanged.
 - Full cleanup automatically runs Graphify structural maintenance and a freshness check in initialized projects, without semantic extraction, inference or installation.
 - Graphify query defaults change to depth 1, budget 3000 and maximum output 12000 characters. Existing project settings remain untouched; per-query overrides and existing bounds remain available. Use depth 2 for a broader search.
