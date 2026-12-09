@@ -14,11 +14,17 @@ Discovery reads standard/versioned install folders, PATH, per-user/machine insta
 
 Apply the slicer-choice policy in `FDM-Slicing.md`. In a noninteractive agent shell, run `list`, obtain the choice in chat, then pass its stable ID with `--select`. In an interactive terminal, `open` without `--select` offers a numbered choice, even with one candidate. Cancellation launches nothing. IDs are local selection handles, not portable preferences; rerun discovery if an app moves or is removed. Use source/path to distinguish otherwise identical names/versions.
 
+## Reuse a selected slicer window
+
+Before opening a result, identify any existing selected-build instance by executable/app identity, PID/start time and current job, not a window title alone. Reuse the project's verified window through a supported non-disruptive file-open/API route; do not repeatedly invoke `slicer.py open` or start another GUI for each revision. Check unsaved work and file-replacement behavior first. An unrelated user's window is not an available project window merely because it uses the same executable.
+
+The launch helper requests activation; it does not guarantee that a build reuses its existing window or preserves an unsaved job. When that behavior is unverified, keep a final slice headless with `--no-open`, then perform the verified background handoff yourself. If no safe route exists, preserve the result and record the pending preview/reuse action instead of opening duplicate windows, closing another job or taking focus. `--no-open` does not waive final UI preview. When no selected instance exists, open it normally through the helper. Independent headless CLI slices are not extra GUI instances.
+
 ```powershell
 # After the user chooses, inspect only that executable's advertised CLI flags.
 py -3 .agents/skills/orca-slice/scripts/slicer.py probe --select ID
-# Prepare and slice headlessly per workflow.md; slice opens the result after success.
-# For a saved sliced result, open it in the chosen app for UI preview:
+# Prepare/slice headlessly per workflow.md; check existing-window reuse before activation.
+# With no existing selected instance, open a saved sliced result for UI preview:
 py -3 .agents/skills/orca-slice/scripts/slicer.py open --select ID --file 'Print Jobs\job-sliced.3mf'
 ```
 

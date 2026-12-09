@@ -8,6 +8,8 @@ At session start, read `Project.md`'s `Current state` for intent, interfaces, pa
 
 Use optional `graphify` only when its existing fresh index makes unfamiliar cross-file discovery cheaper; otherwise read/search directly.
 
+For a reported fault, rejected result or failed required check in CAD, slicing or application handling, follow the shared [corrective-work loop](.agents/skills/fusion-repair/references/corrective-work.md): observed failure, causal hypothesis and disproof plan, bounded correction, then measured verification. A failed attempt returns to causal planning. Keep the original goal and all requirements active; acknowledging a fault or changing instructions does not demonstrate a repair.
+
 Check the shared [application-session](.agents/skills/application-session/SKILL.md) status at startup, before substantial app work, after long operations and before yielding. Close unused task documents/windows after save/ownership checks. Checkpoint live work at verified milestones and before agent usage exhaustion. At 11.5 hours prepare maintenance; at 12 hours stop new work in that application, save/verify, perform full context-preserving cleanup and request safe-restart approval. After approval restart/reconnect/restore automatically and verify before resuming. Keep ongoing tasks in `Project.md`; preserve user work and never force-quit to satisfy the deadline. AI-agent processes and unrelated user applications are excluded.
 
 | Condition | Action |

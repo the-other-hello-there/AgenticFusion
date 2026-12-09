@@ -21,6 +21,16 @@ Record only verified facts or user-stated preferences. Keep credentials and mach
 - **Supports and bed adhesion:** Preserve accepted orientation and functional surfaces. Use the support rules below when support is needed; no universal temperature, line width, adhesion aid or support gap has been supplied.
 - **Output:** Save requested local artifacts and report warnings and estimates. Printer upload/start is a separate operation.
 
+## Existing settings and plate planning
+
+Reuse the selected slicer's verified project window for revised jobs through [safe background handoff](.agents/skills/orca-slice/references/startup.md#reuse-a-selected-slicer-window). Preserve unsaved/unrelated work; launching another GUI is not a substitute for an unavailable safe route. Headless CLI jobs are separate from GUI-instance reuse.
+
+Audit effective inherited defaults and scoped overrides through [settings and verification](.agents/skills/orca-slice/references/settings.md) before revising a job. Preserve deliberate tuning, including choices equal to stock values; review relevant defaults for this geometry/material rather than replacing settings wholesale. Apply changes at the narrowest appropriate supported scope and verify their actual sliced effect.
+
+For multiple parts/materials, follow [plate planning](.agents/skills/orca-slice/references/plate-planning.md): group compatible multimaterial objects to share purging; add only compatible fillers that finish before the first filament change; use similar-part cooling groups when needed. Preserve design intent, per-part settings and current-printer collision envelopes. Verify actual membership, swaps, sequence and cooling slowdowns after slicing; estimates or a packed preview alone do not establish compliance.
+
+For moving parts printed together, follow [print-in-place verification](.agents/skills/fusion-print/references/print-in-place.md): inspect every relevant ceiling and support path, and measure clearances using deposited extrusion envelopes. Positive CAD gaps and a teardrop bore alone do not establish printed freedom.
+
 ## Geometry, layers and shells
 
 | Rule | Required default |

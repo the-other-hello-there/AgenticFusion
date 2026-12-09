@@ -60,8 +60,9 @@
     },
     {
       "path": ".agents/skills/application-session/references/lifecycle.md",
-      "sha256": "a595434a0cd42fb533143cb36c41bc2035b19ca383f8ff80bc4523433f76d5aa",
+      "sha256": "1409c27f57c53235fd176caf0ddc4fbb3eac8c639667991ac34fa16c20ce831e",
       "previous_sha256": [
+        "a595434a0cd42fb533143cb36c41bc2035b19ca383f8ff80bc4523433f76d5aa",
         "bc9402fc82ee84bba79420db6399523ee49b28c943a757f0076158ef6c60ad74",
         "bdd8c122511ea11e049148459626123d9ba38d1596047b56cad0ef69e84031a7"
       ],
@@ -173,8 +174,10 @@
     },
     {
       "path": ".agents/skills/fusion-model/references/verification.md",
-      "sha256": "be91a42869a5f1ebcffce14e2108fcbc469a30a9965db7f854836d4eb73bb993",
-      "previous_sha256": [],
+      "sha256": "0b916a895f1a7b5cd4d917ad075c48317f29e6dfe29e9751c7339484ce1ecf2b",
+      "previous_sha256": [
+        "be91a42869a5f1ebcffce14e2108fcbc469a30a9965db7f854836d4eb73bb993"
+      ],
       "policy": "managed"
     },
     {
@@ -185,13 +188,14 @@
     },
     {
       "path": ".agents/skills/fusion-print/SKILL.md",
-      "sha256": "d97af1f97e4771517555c015ad163acfd56de6933271600989578ee7ac8c8d40",
+      "sha256": "1710a8397e0deefc29be25abed736e53ab84e4d2dddfb0d9eea875f60b733bf8",
       "previous_sha256": [
         "23d4eddd7e304231edb4936820189fabb06f3f3a70ecbbd5352c5b13e4bdbe6a",
         "45a024cb85c42179b3921779b16151d96888d5b580c3df0c25426af8642e91e2",
         "74bc0d31d93fc59201f12e5eafc16740ab0342228f3fdeb4b397c99bf7c21b96",
         "b95a4965cc41fef80696eb36c24e349c2ca8d8f64ce7b93b25b141389c178008",
         "c11d33c7a8e208aa2733dbeb0e9dbecc2cd00046c79cc5b361513c382fdc70f0",
+        "d97af1f97e4771517555c015ad163acfd56de6933271600989578ee7ac8c8d40",
         "fe419caa3e38083ca7e46a5b18fb55d002a0061fe08710af1e8871f3dafb9a0e"
       ],
       "policy": "managed"
@@ -236,6 +240,12 @@
       "policy": "managed"
     },
     {
+      "path": ".agents/skills/fusion-print/references/print-in-place.md",
+      "sha256": "3c8efdc17ab63859d81eb72cf05e6cabd7fcfb5418a737f86e00113e1d0e58e9",
+      "previous_sha256": [],
+      "policy": "managed"
+    },
+    {
       "path": ".agents/skills/fusion-print/references/scan.md",
       "sha256": "9b7d6b07033ef3f2ca832609653e840448584655b166cb1cf6b31b21373f2501",
       "previous_sha256": [
@@ -270,11 +280,18 @@
     },
     {
       "path": ".agents/skills/fusion-repair/SKILL.md",
-      "sha256": "dce77d589f4c13f38c102f4d7ce07e0bb219efc6a00d925c721e258400b3b9b0",
+      "sha256": "3bdb27accdb37c9ddcf8d15b354f07c8fb561503e7886c101763726c81ea6df9",
       "previous_sha256": [
         "0fcb3b4a0ccf8afa4f4e8c26682a8873a600fbf91ac21f63ba4ae54799417588",
-        "9ab96a489dcae45aa07a5bff17b1852b4faa608b4e676ef3055311bde31d8b74"
+        "9ab96a489dcae45aa07a5bff17b1852b4faa608b4e676ef3055311bde31d8b74",
+        "dce77d589f4c13f38c102f4d7ce07e0bb219efc6a00d925c721e258400b3b9b0"
       ],
+      "policy": "managed"
+    },
+    {
+      "path": ".agents/skills/fusion-repair/references/corrective-work.md",
+      "sha256": "0a996f68b63d4d6b1b9a0c7a7577dd7963ece37876ae1dbae8eadd49efd50882",
+      "previous_sha256": [],
       "policy": "managed"
     },
     {
@@ -306,34 +323,38 @@
     },
     {
       "path": ".agents/skills/graphify/SKILL.md",
-      "sha256": "eb5fcd788c1650b529d6345b83985afa39545e7e11679e360928496905722bf6",
+      "sha256": "10a5c2711e626c2696934329083a0ea5411adaadeda7142f2a3868b8c285be98",
       "previous_sha256": [
-        "72cb9338b8f2f980132da6274cb3b15cf2ae01ac2e11785f2b28b467cd92b356"
+        "72cb9338b8f2f980132da6274cb3b15cf2ae01ac2e11785f2b28b467cd92b356",
+        "eb5fcd788c1650b529d6345b83985afa39545e7e11679e360928496905722bf6"
       ],
       "policy": "managed"
     },
     {
       "path": ".agents/skills/graphify/references/maintenance.md",
-      "sha256": "3f2dd0389ba24d975d7acd40b87f10eed53364f745627bd24c65066067a1c223",
+      "sha256": "1e0d47d5d2ec0eaeb5c03f612cb45221021a0c279f40c9c834eea2439e45554b",
       "previous_sha256": [
+        "3f2dd0389ba24d975d7acd40b87f10eed53364f745627bd24c65066067a1c223",
         "45583b658196af0a5402648e99f6458ac07a2f4f190c9ad0f7a11bb815d4ad68"
       ],
       "policy": "managed"
     },
     {
       "path": ".agents/skills/graphify/scripts/graph_context.py",
-      "sha256": "9f74688ce77b2ce84cf05fbfc25fb45998c6e4427f0579f1f45f2436fb7774b0",
+      "sha256": "fe87118944175ed303822534038955dddfb0363fa6bf4498f28ecc6df41a7324",
       "previous_sha256": [
-        "13f3968440142e615b84d3d4feacd356e9f1cb860ddff3023ec310cb1c55111d"
+        "13f3968440142e615b84d3d4feacd356e9f1cb860ddff3023ec310cb1c55111d",
+        "9f74688ce77b2ce84cf05fbfc25fb45998c6e4427f0579f1f45f2436fb7774b0"
       ],
       "policy": "managed"
     },
     {
       "path": ".agents/skills/orca-slice/SKILL.md",
-      "sha256": "5007a99d0e854592a4c0cb6058b5d14697e95fab37f2a205bf1fea483187a68c",
+      "sha256": "e23a121242153fbd3b45fcf49bf78abc2fd9b7ca283c0f467c8cca1237bbd79f",
       "previous_sha256": [
         "2f38c6439238086ba170d5d70e3e18c140d421b3e7af7bcf6a6f5315bb4fd805",
         "36677e077cde981c4777db124758ae37a02e2f7a638b728a8d842382ab781512",
+        "5007a99d0e854592a4c0cb6058b5d14697e95fab37f2a205bf1fea483187a68c",
         "65c2eaeb46a3fd61b4ac041e416a5d6a461b419f291fc05143e983825b0c1440",
         "86d737ba287aef6100d952e0fb4083efb414962a6f9dacc1bf77e63177cfa4b7"
       ],
@@ -346,6 +367,12 @@
       "policy": "managed"
     },
     {
+      "path": ".agents/skills/orca-slice/references/plate-planning.md",
+      "sha256": "4e74e668f3cc9315450b68480bfb6a03f326105c1c01b81de045e54d5493b325",
+      "previous_sha256": [],
+      "policy": "managed"
+    },
+    {
       "path": ".agents/skills/orca-slice/references/profiles.md",
       "sha256": "738a1de9449e0b989068e8f437cf1e51b7fda8fdbe390aff1488bdbe38875a68",
       "previous_sha256": [],
@@ -353,8 +380,9 @@
     },
     {
       "path": ".agents/skills/orca-slice/references/settings.md",
-      "sha256": "4928c2893a18bf8dc53a7bc5c2dd01184d5276e819e390e4d13009ee5dae33f7",
+      "sha256": "9bf5f07e152cbcddf31fbe917b2d9bdd524fbc606e0e4fbc4d49edc728058291",
       "previous_sha256": [
+        "4928c2893a18bf8dc53a7bc5c2dd01184d5276e819e390e4d13009ee5dae33f7",
         "a04d1a81149abca58bdad4e581ce9a909dda9896137753e3f12d5e43bed3a652",
         "d5f76f6b222c92b73fa6f2bb35d09384d2d3f9deb90ec8b35a2591fabf1c7a2d"
       ],
@@ -362,8 +390,9 @@
     },
     {
       "path": ".agents/skills/orca-slice/references/startup.md",
-      "sha256": "25d476cad984c48bf9548158f24b816a09c958b06da68ec4b53aae3997c70a15",
+      "sha256": "73b9fd74ab410baecf65a3e65344d6e7cf18e2120df2a8484ecb0d45ec61036e",
       "previous_sha256": [
+        "25d476cad984c48bf9548158f24b816a09c958b06da68ec4b53aae3997c70a15",
         "5781d069b8903c86195048b16ee6ed9a25b834276a8476bb68101138ff46af36",
         "b05b1a0e37066c5f70aa0ed9801884552ab7bb8269e478bd9603d1ce3b61fb3c"
       ],
@@ -383,9 +412,10 @@
     },
     {
       "path": ".agents/skills/orca-slice/references/workflow.md",
-      "sha256": "59610e1b0bfd647ca35b086782e5312528aeb3c5371d7a23fa5377cc2214d75c",
+      "sha256": "c84a89265f0df28978aeb4a4cf8ac62a99ebd2dc76fe21409cebb1ab4050dc8a",
       "previous_sha256": [
         "309b00d689bdec3d7e5e5498ba254ba396c45a1483bd28ca6a126cfd6171ab4e",
+        "59610e1b0bfd647ca35b086782e5312528aeb3c5371d7a23fa5377cc2214d75c",
         "bf0468079fe683a4c4f8dc6ebdfb3e65a097d2ed9fb0182d56ab5e58e47e1fd2",
         "ef1237e696f7bc2b1052e16377d1ebfa7281e1102138adbea0acf2b12ad81cdd"
       ],
@@ -546,7 +576,7 @@
     },
     {
       "path": "Agentic-Fusion.md",
-      "sha256": "aef18d37cddfcc3710db443a4917c5e409ba80cc99c170b7c2ed1a4359bee61f",
+      "sha256": "cd23a39b9baf5db3c246769eef5334cbf2599fc085b37af960e27559f7daff28",
       "previous_sha256": [
         "4219f611878a29e8487efae764e26082404da2fa93d173490573f3a659792d9a",
         "467e3e659ecfb5f35764652540294c114672685133bc617a0177a523be66ecab",
@@ -555,6 +585,7 @@
         "5aa0bd1d1366abb04cf13d84c34eefdc7c140a0ecad1aa249d3f530f26139b09",
         "5c5426fe37dde87d09592fb8de973baa53d057ee23667c72283fbb1e2e13aaef",
         "8e7602111e51e7085a84ab8d4682b74911de4be2624e4b25e0ffceb60f1579f8",
+        "aef18d37cddfcc3710db443a4917c5e409ba80cc99c170b7c2ed1a4359bee61f",
         "d71b0bbcd5cc09781c8a0823f0e0cc2654b386ae81239902136086a476cbbcff",
         "e2b47a05e08768779528edd90817f5a189e4db45b6d3feed481c63592af4b251",
         "e71a52b6fd70e15094db804a9cc3febd715b7703ca37cd0c9e0a9ca133d19e02",
@@ -587,8 +618,9 @@
     },
     {
       "path": "FDM-Slicing.md",
-      "sha256": "d543581e9298729d3a579e400151c13eafa928955ad2764b56bd31da3a1f992d",
+      "sha256": "ea15167ce94135cc12a617589c972ade0199f4c576745554c8efe7739554efea",
       "previous_sha256": [
+        "d543581e9298729d3a579e400151c13eafa928955ad2764b56bd31da3a1f992d",
         "d72d365607f534145f0c537f430a4b7175cf791122ad1a5f642961b9153c6bae",
         "e69ea346b6af67512264f24342b6c6ccdbcebba2cb33b761c2579ab180106a66",
         "e8dc2d04b76ac1ae5cd58819e274c53a79189d679103bded7d7a60514401b6cc"
@@ -597,10 +629,11 @@
     },
     {
       "path": "Fusion-Claude.bat",
-      "sha256": "377dc545688e239485992ffee7add3fbbe2268af63248aa20ac3d3ecae7b6a62",
+      "sha256": "297ceab617b193e0c1b3fcdcd7a542b3f136e3e54b21fcb930389075940d8c72",
       "previous_sha256": [
         "28b9ba862f1bc999547c0a72137ceecf0fb5932a8d65d5f4c27da4544492bb77",
         "325c6eafc6c2098433155feacc2ee79c56fff9c672016985d694728c150a2d22",
+        "377dc545688e239485992ffee7add3fbbe2268af63248aa20ac3d3ecae7b6a62",
         "3b8b21a7c7d899ee8be663b38e69e7db1d0c08d3329c4702b0b2804a76bbdb80",
         "44ee7e4e31d78e55fd903183118fea41580b3619766d074841eb762400f88f75",
         "45dd541bd9dc1e49ea35d7b27fbddcd89cc08058733de13f9f1a029ec5035317",

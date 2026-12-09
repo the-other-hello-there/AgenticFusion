@@ -102,9 +102,15 @@ The updater implementation, manifest and guide live in `.updater/`, beside the r
 
 Verified updates retain recovery copies and a journal under `.updater/backups/`. Write failures trigger rollback; concurrent user edits are retained and reported. `--check` does not change the project. Apply updates at a saved checkpoint and restart agent sessions afterward to reload their instructions and skills. See the [updater guide](AgenticFusionTemplate/.updater/README.md) for ownership, recovery and discovery details.
 
+### Optional Graphify discovery
+
+The shared [Graphify skill](AgenticFusionTemplate/.agents/skills/graphify/SKILL.md) provides optional cross-file discovery. Use an existing fresh index when it helps; direct source reads and `Project.md` remain authoritative. Structural extraction and queries need no model calls. Semantic extraction and runtime installation require their existing explicit authorization; ordinary startup does not build an index or install Graphify globally.
+
+New project settings use query depth **1**, budget **3000** and maximum output **12000 characters**. Existing `Project/Graphify.settings.json` files remain project-owned: opt in by editing them and refreshing the graph, since a settings change marks it stale. Per-query `--depth`, `--budget` and `--max-chars` overrides remain available within depth 1–3, budget 200–4000 and output 500–12000 characters. Use `--depth 2` for a broader search. See [maintenance and settings](AgenticFusionTemplate/.agents/skills/graphify/references/maintenance.md) for initialization, freshness and refresh commands.
+
 ### Optional slicer discovery and startup
 
-The shared `orca-slice` skill discovers installed OrcaSlicer variants, including Snapmaker Orca and Windows Store packages, plus Bambu Studio. On each new slicing request, the agent asks which discovered app to use, prepares/slices headlessly when that build supports CLI, then automatically opens the completed result in that same app for required layer/toolpath preview. A slicer explicitly named in the request counts as the choice. No special MCP build is required. The helpers use Python 3.11+ and Windows PowerShell; ordinary Fusion startup remains independent of Python and any slicer.
+The shared `orca-slice` skill discovers installed OrcaSlicer variants, including Snapmaker Orca and Windows Store packages, plus Bambu Studio. On each new slicing request, the agent asks which discovered app to use, prepares/slices headlessly when that build supports CLI, then reviews the completed result in that same app's required layer/toolpath preview. Reuse a verified project window when one is already open. A slicer explicitly named in the request counts as the choice. No special MCP build is required. The helpers use Python 3.11+ and Windows PowerShell; ordinary Fusion startup remains independent of Python and any slicer.
 
 From a project copy, ask either agent to slice a model, or inventory installations yourself:
 
@@ -112,16 +118,21 @@ From a project copy, ask either agent to slice a model, or inventory installatio
 py -3 .agents/skills/orca-slice/scripts/slicer.py list
 # Interactive terminal: choose a slicer, slice a verified prepared project headlessly,
 # then open the sliced result for UI preview. The output path must be new.
+# For an existing window, use --no-open until a safe background handoff is verified.
 py -3 .agents/skills/orca-slice/scripts/slicer.py slice --input 'Print Jobs\prepared.3mf' --embedded-profiles --plate 1 --output 'Print Jobs\job-sliced.3mf'
 ```
 
 Discovery reads installation folders, PATH, registry, shortcuts and current-user Store/package registrations without launching slicers. For an unregistered portable installation, add `--executable 'D:\Tools\Orca\orca-slicer.exe'`, or set `ORCA_SLICER_PATH` on this machine. In agent shells, the agent runs `list`, asks you, then passes the chosen ID using `--select`. Store apps use their application identity and file activation rather than a guessed WindowsApps path or default file association.
 
-Slicing prefers the selected build's verified CLI until preview. The core CLI helper records logs/hashes, verifies exported toolpaths, and only then opens results in the same app. Intermediate comparisons can use `--no-open`, followed by UI preview of the final result. If usable CLI or indispensable setup is unavailable headlessly, the agent explains that limitation before using the UI earlier. An embedded MCP server still runs inside a GUI app. Discovery identifies applications; advertised capabilities determine which steps can be automated. See [startup](AgenticFusionTemplate/.agents/skills/orca-slice/references/startup.md) and [workflow](AgenticFusionTemplate/.agents/skills/orca-slice/references/workflow.md) for commands and optional OrcaMCP configuration. No software installation or printer operation is performed by these helpers.
+Slicing prefers the selected build's verified CLI until preview. The core CLI helper records logs/hashes and verifies exported toolpaths before requesting activation. Check [window reuse](AgenticFusionTemplate/.agents/skills/orca-slice/references/startup.md#reuse-a-selected-slicer-window) first: activation alone does not guarantee reuse or preservation of an unsaved job. Use `--no-open` for intermediate comparisons or when a running instance needs a verified background handoff; final UI preview remains required. If usable CLI or indispensable setup is unavailable headlessly, explain that limitation before using the UI earlier. An embedded MCP server still runs inside a GUI app. Discovery identifies applications; advertised capabilities determine which steps can be automated. See [startup](AgenticFusionTemplate/.agents/skills/orca-slice/references/startup.md) and [workflow](AgenticFusionTemplate/.agents/skills/orca-slice/references/workflow.md) for commands and optional OrcaMCP configuration. No software installation or printer operation is performed by these helpers.
 
 Keep slicing rules and preferences in [`FDM-Slicing.md`](AgenticFusionTemplate/FDM-Slicing.md), read only for FDM work. Keep verified geometry, selected job profiles, export provenance, and slice results in `Project.md`. Setup copies missing files and preserves a project's existing slicing preferences.
 
 All authored settings and choices stay in the project folder, shared by both agents. Inspect the selected device's installation and custom profiles read-only, reconcile them with project intent, and resolve the current job through the [profile procedure](AgenticFusionTemplate/.agents/skills/orca-slice/references/profiles.md). Its helper resolves inheritance and included initialization fragments without changing native defaults. Historical snapshots are optional provenance/baselines and never become active automatically. Native multi-plate delivery and independent output checks follow [test jobs](AgenticFusionTemplate/.agents/skills/orca-slice/references/test-jobs.md); actual build support and printer geometry determine the route.
+
+Before revising settings, [audit inherited defaults and scoped overrides](AgenticFusionTemplate/.agents/skills/orca-slice/references/settings.md#audit-inherited-defaults-and-tuned-overrides). Preserve deliberate tuning, including values equal to stock defaults, apply justified changes at the narrowest supported scope and read effective values back from the actual project/slice. A cached changed-settings list is not the audit authority.
+
+For multiple parts/materials, [plate planning](AgenticFusionTemplate/.agents/skills/orca-slice/references/plate-planning.md) groups compatible multimaterial objects to share purging, admits only compatible fillers finishing before the first filament change, and uses similar-part cooling groups when needed. Preserve per-part settings and current-printer collision envelopes. Verify actual swaps, object order and cooling over the full height range. [Print-in-place checks](AgenticFusionTemplate/.agents/skills/fusion-print/references/print-in-place.md) inspect every relevant joint ceiling, exclude support intrusion and measure deposited envelopes using actual extrusion widths; positive CAD clearance alone does not establish printed freedom.
 
 For expensive CAD work, [targeted builds](AgenticFusionTemplate/.agents/skills/fusion-model/references/incremental-work.md) select affected probes/checks and compare refactor fingerprints. [Modular CAD](AgenticFusionTemplate/.agents/skills/fusion-model/references/modular-design.md), constrained cosmetic fitting, [functional coupons](AgenticFusionTemplate/.agents/skills/fusion-print/references/test-coupons.md) and [mesh fidelity](AgenticFusionTemplate/.agents/skills/fusion-print/references/mesh-quality.md) load only when relevant. Application status supplies quiet resource-pressure suggestions; optional project-local thresholds preserve the existing maintenance deadline and restart approvals.
 
@@ -138,6 +149,8 @@ Both agents use one [application-session procedure](AgenticFusionTemplate/.agent
 The Fusion launcher and ordinary slicer opening path register actual GUI PIDs/start times and start a hidden per-project deadline watcher. Runtime state stays in `%LOCALAPPDATA%\AgenticFusion\Sessions`, outside the migration package. Reattachment does not reset an application's clock. Prepare maintenance at 11.5 hours; at 12 hours stop new application work, save/verify and perform full cleanup while retaining live tasks, then ask whether the named apps can safely restart. After approval the helper requests a graceful close, relaunches the recorded application and requires PID/MCP/document/job verification before continuing. AI-agent processes and unrelated user software are excluded. `--setup-only` starts no watcher.
 
 The [detailed lifecycle guide](AgenticFusionTemplate/.agents/skills/application-session/references/lifecycle.md) distinguishes exported files, verified saves, cleanup and restart readiness. The watcher can queue maintenance and show a non-modal notice while the agent is idle, but it cannot invent semantic saves/task summaries when the agent is unavailable or quota-exhausted. Pending approval, an active operation or an unverifiable save may exceed the 12-hour deadline; no application is force-killed. Account telemetry is used when exposed by the client; missing telemetry remains unknown and milestone checkpoints provide the fallback. This is a cooperative maintenance deadline, not a guaranteed unattended hard cutoff.
+
+When pressure or repeated slowdowns warrant it, record settled startup memory, comparable workload peaks, available RAM and stage timings in project context. Calibrate warning thresholds from current-device evidence; forecasts remain estimates. The helper does not learn thresholds or restart automatically, and a workload that still cannot fit after a fresh start needs a revised plan rather than repeated restarts.
 
 ### Portable printers and slicing skills
 
@@ -165,6 +178,8 @@ If the server is disconnected, check that Fusion is running, its MCP option is e
 
 Both agents load task-specific Fusion procedures through the same skill entrypoints. The shared [verification guide](AgenticFusionTemplate/.agents/skills/fusion-model/references/verification.md) provides bounded long-run monitoring, explicit pass/fail/unknown results, saved-revision evidence and an optional project-defined completion gate. The gate checks the complete configured criterion registry, metric bounds and artifact hashes; it does not independently establish the truth of measurements or replace physical tests. Plans and state belong under `Project/Context/`, indexed by `Project.md`; no project gate or additional approval settings are enabled by default.
 
+For reported faults and rejected CAD, slice or lifecycle results, the shared [corrective-work loop](AgenticFusionTemplate/.agents/skills/fusion-repair/references/corrective-work.md) requires observed evidence, a causal hypothesis, a predicted correction and a check that could disprove it. Measure the actual outcome and affected requirements; failure returns to causal planning. Keep a project-linked failure ledger with expected/actual results, separate rejected-plan and execution counts, and project-defined escalation limits. Renaming a goal or acknowledging a problem does not clear its failures or establish a repair.
+
 The [helper library](AgenticFusionTemplate/.agents/skills/fusion-model/scripts/fusion_helpers.py) accepts explicit inputs for parameter batches, dependency-aware deletion, checked temporary overlaps, exact section bounds and bounded sampled surface distances. Script exceptions do not guarantee CAD rollback: inspect actual document state before recovery or retry. The [reference-comparison procedure](AgenticFusionTemplate/.agents/skills/fusion-model/references/reference-comparison.md) loads only for photo/CAD matching, insertion/shell defects or reproducible views. Checkpoints record the commands, appearances, visibility and layout needed to reproduce the verified visible state after restart.
 
 ## Project files
@@ -183,9 +198,10 @@ The [helper library](AgenticFusionTemplate/.agents/skills/fusion-model/scripts/f
 | `.agents/skills/fusion-model/` | Shared modeling procedures, on-demand evidence/reference comparisons and the explicit-input helper library. |
 | `.agents/scripts/watch_fusion.py`, `.agents/scripts/evidence_gate.py` | Bounded run-log monitoring and optional project-configured evidence validation. |
 | `.agents/skills/project-resources/` | Project skill/context creation, native discovery registration and conflict-safe template updates. |
-| `.agents/skills/fusion-print/` | Shared printing skill with references loaded by task: design rules, orientation, scan, and improvement. |
-| `.agents/skills/fusion-repair/` | Shared repair skill with references loaded by failure type. |
-| `.agents/skills/orca-slice/` | Shared slicer discovery/choice, desktop/Store opening, CLI slicing and optional OrcaMCP startup. |
+| `.agents/skills/fusion-print/` | Shared printability, orientation, scan and improvement procedures, including print-in-place ceilings, support and extrusion clearances. |
+| `.agents/skills/fusion-repair/` | Shared causal repair loop, durable failure ledger and references loaded by failure type. |
+| `.agents/skills/orca-slice/` | Slicer discovery/choice, settings audits, plate/cooling planning, window reuse, CLI slicing and optional OrcaMCP startup. |
+| `.agents/skills/graphify/` | Optional shared context discovery, bounded query overrides and project-owned graph settings. |
 | `.agents/skills/printer-library/` | Printer definition, validation, selective export/import, and native preset export. |
 | `.agents/skills/fdm-calibrate/`, `.agents/skills/slice-compare/` | Measured calibration and controlled slicing comparison guidance. |
 | `.agents/.claude-plugin/plugin.json` | Lets the Claude launcher load those same skill files as a local plugin. Codex discovers them in `.agents/skills/`. |
@@ -246,6 +262,12 @@ For multimaterial interfaces, inspect weak bonding at swap heights, including co
 
 Use verified printer/nozzle/material profiles and inherited settings. Evaluate load paths, orientation, continuous walls and shell thickness before increasing infill. Check roof support, infill crossings, peak volumetric flow and small-layer cooling. Preserve accepted CAD orientation and functional surfaces. Use measured calibration for physical strength, fit and adhesion; slice estimates are not measurements.
 
+Before revising a job, resolve inherited defaults and local overrides, preserve deliberate tuning and use the narrowest supported scope for justified changes. Group compatible multimaterial parts to share purging; fillers must finish before the first filament change using that plate's first filament. Consider similar-part cooling groups without erasing per-part settings. Verify actual material changes, order, current-printer collision envelopes and cooling after slicing, including the upper layers after shorter parts finish.
+
+For parts printed together that must move, inspect all joint ceilings and actual support/interface paths, then measure deposited clearances using actual extrusion widths. CAD gaps, a teardrop bore or a blocker alone do not prove printed freedom. Reuse a verified project slicer window without disturbing unrelated or unsaved work; if no safe background route exists, retain the result and report the pending preview.
+
+For a failed required check, record the observed fault, causal hypothesis, predicted correction and disproof check. Compare the result with that prediction and return to planning when it fails. Keep the original goal, failed evidence and project-defined retry limits active.
+
 Record source/profile/output provenance, effective settings, approvals, exceptions, warnings, estimates with units and unresolved checks in Project.md. Keep reusable rules in shared slicing policy. Slicing and preview do not authorize printer uploads, heating, motion or starting a print.
 ```
 
@@ -265,6 +287,19 @@ The [benchmark guide](Benchmarking/Benchmarking.md) also lists slicer protocol/d
 Only the inner template is distributed. Keep benchmark sandboxes, Python caches, application installs and agent runtime data outside that folder. Exploration work stays outside the main branch.
 
 ## Changelog
+
+### v2026.12.09
+
+- Graphify query defaults change to depth 1, budget 3000 and maximum output 12000 characters. Existing project settings remain untouched; per-query overrides and existing bounds remain available. Use depth 2 for a broader search.
+- Reported or rejected CAD, slice and lifecycle faults follow a shared causal hypothesis, predicted correction, disproof check and measured verification. Failed attempts return to planning while preserving the original goal and affected requirements.
+- A persistent failure ledger distinguishes rejected plans from execution failures, retains expected/actual results and follows project-defined escalation limits without resetting history by renaming goals.
+- Slicing audits effective inherited defaults and scoped overrides while preserving deliberate tuning. Changes use the narrowest appropriate scope and are verified after native normalization.
+- Compatible multimaterial objects share plates and purging. Short fillers qualify only when they use the first filament and finish before its first required change; incompatible nozzle or process requirements remain separate jobs.
+- Similar-part cooling groups retain part identity and local settings. Cooling checks cover actual slowdowns and taller members' upper layers after shorter parts finish.
+- Plate plans compare actual material changes, membership and object order with the intended sequence, using current-printer collision envelopes instead of fixed machine clearances.
+- Print-in-place review checks deposited extrusion clearances, all joint ceiling regions and support/interface intrusion. CAD gaps and individual self-supporting features alone cannot establish printed freedom.
+- Revised jobs reuse verified project slicer windows while preserving unsaved and unrelated work. Unavailable safe handoff keeps preview pending rather than opening duplicate windows.
+- Memory-warning calibration uses settled startup baselines, comparable workload peaks and current-device timing. Forecasts remain estimates and preserve existing restart approvals.
 
 ### v2026.12.05
 
