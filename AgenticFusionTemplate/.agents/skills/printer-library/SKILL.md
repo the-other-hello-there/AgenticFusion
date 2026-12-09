@@ -16,8 +16,8 @@ py -3 .agents/skills/printer-library/scripts/printer_library.py add --record pri
 
 Preserve native Orca preset names, types, value types, custom G-code, and inheritance. Include custom parents or declare required system presets and the source slicer version. Copying a printer record migrates its definition and embedded presets; applying it to a live slicer is a separate step. Review firmware, bed origin/shape, nozzles, limits, and dependencies at the destination before using it.
 
-Embedded presets are optional reviewed baselines. For a new job/device, reconcile the current printer and native customizations through `orca-slice`'s [profile procedure](../orca-slice/references/profiles.md); do not activate an old snapshot automatically. Keep all selections/overrides in this project and native/global configuration read-only during ordinary slicing.
+Embedded presets are optional reviewed baselines; jobs resolve the current printer and native customizations through `orca-slice`'s [profile procedure](../orca-slice/references/profiles.md), never by activating an old snapshot automatically.
 
 Keep connection credentials and device identifiers out of portable records. The helper rejects common credential/connection fields; inspect free-text/G-code before sharing. It never installs presets, contacts a printer, or executes stored G-code. Existing record conflicts require deliberate replacement; preserve the prior record through Git or an export when updating verified hardware.
 
-Keep job selection and slice results in `Project.md`, user preferences in `FDM-Slicing.md`, and calibration evidence in the project's indexed results. Use `fdm-calibrate` for calibration and `orca-slice` to verify the actual active printer/profile.
+Use `fdm-calibrate` for calibration and `orca-slice` to verify the actual active printer/profile.

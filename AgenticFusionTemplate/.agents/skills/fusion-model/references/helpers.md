@@ -3,7 +3,7 @@
   - Takes points in model coordinates, as numbers or parameter expressions. It maps them to sketch axes via `sketchToModelSpace` of the unit vectors.
   - Dimensions every vertex to the sketch origin with its expression, so the sketch is fully constrained by construction.
   - On an alignment refusal (see [Sketches](sketches-and-features.md)), nudges the point and retries.
-  - Sets each dimension to its positive magnitude (see [Timeline → editing an earlier sketch](timeline.md)), then compares every vertex's `worldGeometry` with the intended model point and rejects any mismatch. Raising does not guarantee rollback; inspect actual state and recover from the verified trial/checkpoint.
+  - Sets each dimension to its positive magnitude (see [Timeline → editing an earlier sketch](timeline.md)), then compares every vertex's `worldGeometry` with the intended model point and rejects any mismatch. If it raises, follow [failure recovery](verification.md#recover-after-a-failure-or-timeout).
 - **Feature wrapper:** extrude, cut or join between two expression extents along the plane normal. For any non-new-body operation, default `participantBodies` to the component's own bodies.
 - **Part builder runner:** activate the occurrence, build, return to the root, then report:
   - body count, bounding box and volume;
@@ -15,7 +15,7 @@
   - For each user parameter, add 0.5 mm (length) or −3° (angle). Record only health problems that aren't in the baseline.
   - Restore it and compare every component's volume to 1e-6 cm³, and every sketch's `isFullyConstrained` against the baseline. Fusion silently deletes constraints that a flexed value makes unsatisfiable, and they don't come back on restore while geometry, health and volume all return exactly.
   - Append each result to a scratchpad log. Run it in batches of about 15 parameters, and use the [bounded log monitor](verification.md#bound-a-long-run) after `The operation timed out.`
-  - If a parameter leaves features broken after restore (`restore_ok=False`), stop, recover the trial with verified undo/checkpoint state and fix the fragile feature before continuing; later results in that batch are polluted.
+  - If a parameter leaves features broken after restore (`restore_ok=False`), stop, [recover](verification.md#recover-after-a-failure-or-timeout) the trial and fix the fragile feature before continuing; later results in that batch are polluted.
 - **Rest-pose baseline:** save every arm's pairwise interference (identify by `parentComponent.name`), every printed component's volume, and the list of unhealthy features to a JSON file before a multi-part change. Compare after each part.
 - **Crevice/peak scan** (per printed component, native coordinates):
   - Narrow planar faces: width ≈ 2·area / outer-loop perimeter, under about 1.5 mm. Classify by their edges: two concave edges is a groove floor, two convex is a fin or ridge top, mixed is a step or ledge.
@@ -27,7 +27,7 @@
   - **Resolve every flag on a feature just added or changed:** fix it, or name the function it serves. A face under about 0.2 mm wide where a new feature meets an existing one is a leftover. Open gaps a new fill or boss leaves next to the part it fills against are crevices too.
 - **Section properties:** sample a plane through the native body on a 0.25–0.4 mm grid with `body.pointContainment`, then sum the area, centroid and second moments; the section modulus is I/c. Run it read-only and write the results to a file.
 - **Unit slips:** API lengths are cm. Convert every quantity (vertices, bounding boxes, mesh nodes) once, at read time; a mixed cm/mm height silently zeroed an overhang scan. `unitsManager.evaluateExpression(expr, 'mm')` also returns cm (a 30 mm parameter reads 3.0).
-- **Feature provenance:** resolve entity tokens through the Design, then corroborate the owning feature, component context and geometric coordinates. Comparing token strings alone is not stable identity; proxy/native provenance can mislabel a face.
+- **Feature provenance:** resolve entity tokens through the Design, then corroborate the owning feature, component context and geometric coordinates. Token strings may change or be reused, so comparing them alone is not stable identity; proxy/native provenance can mislabel a face.
 - **Screenshot camera:**
   - Set an orthographic `viewport.camera`: `target`, `eye` = target + direction, `upVector`, `viewExtents` (cm; about half the visible width).
   - To look along a part axis, or at a point given in a part's own frame, transform the point and direction by `occurrence.transform2`. Isolate the part by turning off other occurrences' light bulbs. For see-through views, set native `body.opacity` (0–1) and hide blockers with `isLightBulbOn = False`. Restore visibility and opacity **in the same step, right after the screenshot**.

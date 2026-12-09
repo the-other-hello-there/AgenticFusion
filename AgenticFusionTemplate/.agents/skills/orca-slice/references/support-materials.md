@@ -22,9 +22,9 @@ Do not copy a universal Z gap, flush volume or fan percentage from a different m
 
 ## Apply only the approved plan
 
-Enable and verify the required prime tower. Confirm the model stays on the intended structural material and the second material goes only to approved interface regions; support base can remain model material when appropriate. Verify both transition directions, not only model-to-interface. Keep foreign purge out of structural infill/walls unless it was specifically validated and authorized; hidden contamination can undermine the part despite good appearance. A prime tower is not proof that the nozzle was adequately purged.
+Enable and verify the required prime tower. Confirm the model stays on the intended structural material and the second material goes only to approved interface regions; support base can remain model material when appropriate. Verify both transition directions, not only model-to-interface. Keep foreign purge out of structural infill/walls unless it was specifically validated and authorized; hidden contamination can undermine the part despite good appearance.
 
-Read back normalized settings and inspect the actual tower, material assignments, interface contact and support schedule. If independent support height is unavailable/ignored with this tower/style, report the effective conflict and propose a compatible route; do not turn off the required tower or silently claim support independence. For sequential objects, include tower/support geometry and toolchange travels in clearance checks.
+Read back normalized settings and inspect the actual tower, material assignments, interface contact and support schedule. Resolve an unavailable/ignored independent support height per the [compatibility checks](settings.md#compatibility-checks-that-change-decisions), never by turning off the required tower.
 
 ## Diagnose weak layers without assuming one cause
 
@@ -34,4 +34,4 @@ There is primary issue evidence of [geometry-dependent overhang-speed/adhesion p
 
 Candidate remedies include correcting a verified cooling/speed/material-transition issue, choosing a linear solid-fill pattern with better actual adjacent-line contact/overlap, or comparing another slicer after the user selects it. Check width, spacing, flow and wall overlap separately: a wall-overlap setting is not the same as overlap between adjacent solid lines. Do not raise extrusion indiscriminately or present a pattern change as a cure for contamination/thermal defects. Re-slice and compare toolpaths, then use `fdm-calibrate` for a small approved physical bonding/removal test before trusting critical structural parts. A failed specimen remains failed even if its interface removes cleanly.
 
-Record approval scope, material identities and source guides, profile/settings changes, transitions, warnings, measured bonding/removal observations and unresolved hypotheses. Keep final UI preview non-disruptive; if it cannot be inspected without cursor/focus takeover, report the exact pending check and retain the local artifacts.
+Record approval scope, material identities and source guides, profile/settings changes, transitions, warnings, measured bonding/removal observations and unresolved hypotheses.
