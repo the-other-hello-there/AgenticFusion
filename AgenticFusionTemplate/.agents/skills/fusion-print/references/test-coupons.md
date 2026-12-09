@@ -10,11 +10,11 @@ Use the intended nozzle/material and final print orientation where those affect 
 
 ## Pack and deliver
 
-Use `orca-slice` and its [test-job procedure](../../orca-slice/references/test-jobs.md). Check the current printer's bed polygon, exclusions, usable height, nozzle and sequential-print clearances. Separate incompatible materials or unsafe sequential layouts. Multi-plate native packaging is conditional on the selected build's verified support; propose separate jobs/plates when that capability is absent. Do not hardcode a particular printer's plate pitch or archive layout.
+Use `orca-slice` and its [test-job procedure](../../orca-slice/references/test-jobs.md) for current-printer bed, clearance, material separation and conditional native multi-plate packaging; do not hardcode a particular printer's plate pitch.
 
-Keep each sample exactly once in the intended plate/object membership. Preserve mating orientation, dimensional scale and bed contact through packing. Declare whether a requested time cap applies to each object or each complete plate, including initialization, tool changes and purge time. Slice estimates are not physical timing; progress percentages alone are not precise per-object durations.
+Keep each sample exactly once in the intended plate/object membership. Preserve mating orientation, dimensional scale and bed contact through packing. Declare whether a requested time cap applies to each object or each complete plate, counting overhead as the [test-job procedure](../../orca-slice/references/test-jobs.md#native-job-preparation) describes. Slice estimates are not physical timing; progress percentages alone are not precise per-object durations.
 
-Deliver the editable native project, source/mesh/profile provenance, sliced artifacts and a short test guide: sample identity, material/orientation, assembly/test steps, observations to record, acceptance and uncertainty. Open the exact artifact for required background-safe preview. Keep failed revisions identifiable; never reuse stale toolpaths or thumbnails as a revised result. Printer operation needs its own authorization.
+Deliver the editable native project, source/mesh/profile provenance, sliced artifacts and a short test guide: sample identity, material/orientation, assembly/test steps, observations to record, acceptance and uncertainty.
 
 ## Feed back the result
 

@@ -1,6 +1,6 @@
 # Save, close, checkpoint and restart
 
-One procedure serves Fusion and the chosen slicer in both agents. Use `Agentic-Fusion.md` for context ownership/cleanup, `fusion-model`'s MCP reference for Fusion save timing, and `orca-slice` for saved slicing state and non-disruptive UI access. The 12-hour policy covers task-related Fusion/slicer application processes, not AI agents or arbitrary software open on the computer. Register other task applications only after extending/validating their save/restart adapter; do not sweep unrelated user programs.
+One procedure serves Fusion and the chosen slicer in both agents. Use `Agentic-Fusion.md` for context ownership/cleanup, `fusion-model`'s MCP reference for Fusion save timing, and `orca-slice` for saved slicing state and non-disruptive UI access. Register other task applications only after extending/validating their save/restart adapter; do not sweep unrelated user programs.
 
 ## Continuous housekeeping
 
@@ -16,7 +16,7 @@ Update a concise `Restart checkpoint` under `Project.md` and link detail only if
 | Item | Required durable information |
 | --- | --- |
 | Current work | User objective, last verified result, current operation/transaction and whether it completed. Preserve relevant design intent, decisions, approvals and unresolved hypotheses. |
-| Pending tasks | Ordered unfinished tasks, exact next action, dependencies/blockers, acceptance checks and anything unsafe to repeat. Keep live tasks in current context, not solely in old history. |
+| Pending tasks | Ordered unfinished tasks, exact next action, dependencies/blockers, acceptance checks and anything unsafe to repeat. |
 | Fusion | Cloud document/lineage IDs and names, verified saved version, active document, relevant parameters/body selection, health/constraints, and any unsaved/recovery condition. |
 | Slicer | User-selected app/version, saved native 3MF job path/hash, model/export provenance, profiles/overrides, orientation, plate, materials, adaptive schedule and slice/preview status. G-code alone does not preserve an editable slicer project. |
 | Long operations | Actual completed/running/cancelled state, log/output paths, safe resumption point and stale-result invalidations. Do not mark an in-flight operation as saved/idle. |
@@ -41,7 +41,7 @@ Do not close the AI agent before its final handoff is recorded/reported, and do 
 
 ### Resource-aware early checkpoints
 
-`Status` also reports current-device memory pressure and per-process private/working-set bytes plus cumulative CPU seconds when available. Compare CPU deltas for the same PID/start time and current-run progress before diagnosing a hang; busy Fusion may legitimately stop answering UI/MCP requests. Do not query UI automation repeatedly during a known busy native build. Record representative stage timings in project context and use them for the next bounded run, rather than a previous device's duration.
+`Status` also reports current-device memory pressure and per-process private/working-set bytes plus cumulative CPU seconds when available. Compare CPU deltas for the same PID/start time and current-run progress before diagnosing a hang; busy Fusion may legitimately stop answering UI/MCP requests. Do not query UI automation repeatedly during a known busy native build. Record representative stage timings as [targeted builds](../../fusion-model/references/incremental-work.md#choose-the-work-from-the-change) describes.
 
 Memory warnings are checkpoint suggestions, not restart commands or a diagnosis that Fusion caused pressure. Defaults warn below 10% available RAM or at/above 90% commit usage. These are configurable heuristics, not universal safe limits. Invalid/unavailable counters remain unknown. Quiet status checks create no dialog, cursor/focus change or background child console. The existing watcher reads this status; only the existing 12-hour deadline follows its established notice/approval flow.
 
@@ -91,14 +91,14 @@ If a process exits after a pending close or during a quota handoff, do not retry
 
 ## Usage telemetry and approval limits
 
-Use the current client's exposed account-usage fields/warnings; never treat context percentage as account allowance. The shared thresholds are checkpoint/avoid long new operations at 80% used and checkpoint/cleanup/handoff at 90% used, or earlier when the client warns or reliable budget is insufficient. Reset times are facts only when actually exposed. Missing/stale telemetry stays unknown. The client adapters in `AGENTS.md`/`CLAUDE.md` identify their supported UI/status sources; do not read credentials or scrape unrelated session transcripts to invent telemetry.
+Apply the skill entry's usage thresholds with the client sources named in `AGENTS.md`/`CLAUDE.md`. Reset times are facts only when actually exposed; do not read credentials or scrape unrelated session transcripts to invent telemetry.
 
-At 11.5 hours, prepare the restart checkpoint. At 12 hours, stop starting new work in that app and carry out saves/cleanup, then prompt once with the named apps, checkpoint state and any physical/other-session risks: can these applications safely restart now? Approval is required because the user requested it. A refusal/deferral leaves the saved checkpoint and pending restart visible. Do not repeatedly ask on each status poll; recheck after a relevant state change or the user's requested time.
+When the skill entry's 12-hour deadline is due and saves/cleanup are complete, prompt once with the named apps, checkpoint state and any physical/other-session risks: can these applications safely restart now? Approval is required because the user requested it. A refusal/deferral leaves the saved checkpoint and pending restart visible. Do not repeatedly ask on each status poll; recheck after a relevant state change or the user's requested time.
 
-An offline/exhausted agent cannot perform semantic saves, full cleanup or an interactive restart decision merely because a timer fired. The watcher supplies durable deadline detection/notification, and either agent performs pending maintenance on its next active boundary. An in-flight operation, approval wait or unsavable document may exceed the 12-hour deadline; report this explicitly rather than enforcing a destructive hard cutoff. Continued operations require resolving the pending maintenance, not resetting the registration clock.
+An offline/exhausted agent cannot perform semantic saves, full cleanup or an interactive restart decision merely because a timer fired. The watcher supplies durable deadline detection/notification, and either agent performs pending maintenance on its next active boundary. An in-flight operation, approval wait or unsavable document may exceed the 12-hour deadline; report this explicitly rather than enforcing a destructive hard cutoff or claiming an exact unattended cutoff or uninterrupted recovery from unverified state. Continued operations require resolving the pending maintenance, not resetting the registration clock.
 
 ## Rehearse a cold-start checkpoint
 
 Before closure/handoff, reread only root `Project.md` and its indexed checkpoint resources as a new session would. The checkpoint must identify exact saved inputs/document revision and ordered commands for rebuilding or reopening, appearances, visibility, layout and named views, followed by acceptance checks, prior decisions and next tasks. Reproduce the last verified visible state from those sources when practical; distinguish an untested recipe from a verified recovery rehearsal. A display-only colour script or remembered pose is not durable delivery state.
 
-Search recorded decisions before asking a blocker question again; explain only a genuinely unresolved choice. Name defects by part, side and artifact/view rather than an internal code alone. Preserve required source/evidence and superseded measurements with their revisions. Remove obsolete scratch only after checking callers and pending-task dependencies. Never identify a disposable document solely by an Untitled name pattern.
+Search recorded decisions before asking a blocker question again; explain only a genuinely unresolved choice. Name defects by part, side and artifact/view rather than an internal code alone. Preserve required source/evidence and superseded measurements with their revisions. Never identify a disposable document solely by an Untitled name pattern.

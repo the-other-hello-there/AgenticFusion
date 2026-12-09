@@ -12,11 +12,11 @@ Read for multi-object or multimaterial jobs and cooling-related slice failures. 
 
 ## Sequential geometry and order
 
-Resolve current printer toolhead, rod/gantry and moving-bed collision envelopes from verified machine data. Check the complete sweep against already printed objects, supports, brims and towers in the actual order. A taller object can be last only if that machine's full sweep permits it; a safe last object is not evidence that several tall objects can be sequential predecessors. Do not import an A1's clearance height, hull spacing or filament order.
+Resolve current printer toolhead, rod/gantry and moving-bed collision envelopes from verified machine data. Check the complete sweep against already printed objects, supports, brims, towers and toolchange travels in the actual order; small-first ordering does not by itself establish clearance. A taller object can be last only if that machine's full sweep permits it; a safe last object is not evidence that several tall objects can be sequential predecessors. Do not import an A1's clearance height, hull spacing or filament order.
 
 Packing must preserve bed contact, accepted poses, object/part identity and per-part overrides. Fill plates within those constraints; when they cannot all be met, split the job rather than shrinking gaps arbitrarily or asserting that sequential mode is safe. Revalidate after any rearrangement or reorientation.
 
-Orca's [sequence/ordering guide](https://github.com/OrcaSlicer/OrcaSlicer/wiki/others_settings_special_mode) describes ordering by height/filament and predecessor clearance limits. Resolve those limits for the selected machine; they do not establish clearance for every printer geometry.
+Orca's [sequence/ordering guide](https://github.com/OrcaSlicer/OrcaSlicer/wiki/others_settings_special_mode) describes ordering by height/filament and predecessor clearance limits. Resolve those limits for the selected machine; they do not establish clearance for every printer geometry. The [Prusa sequential-printing guide](https://help.prusa3d.com/article/sequential-printing_124589) explains why accurate clearance configuration matters; use the actual printer's geometry instead of importing Prusa defaults.
 
 ## Cooling groups
 
@@ -32,4 +32,4 @@ Orca's [cooling guide](https://github.com/OrcaSlicer/OrcaSlicer/wiki/material_co
 
 Bind the plan and readback to current source/project/profile/output hashes. Independently inspect each plate's actual object membership, part settings, tool assignments, print sequence, object order, material changes, support/tower placement and common/individual layer schedules. Check fillers against the actual first change and collision envelopes against the actual order. Count emitted material changes with the selected firmware's command semantics; metadata totals or filament counts alone are insufficient.
 
-Report planned versus actual swaps/order and unresolved differences, complete plate time including initialization/purges/towers, and observed cooling slowdowns. A plate estimate is not a measured print time. Perform the required toolpath UI preview without interrupting user work. A failed plan returns to the [corrective-work loop](../../fusion-repair/references/corrective-work.md): identify whether grouping, schedule, collision, calibration or a setting caused it before another slice. Preserve failed artifacts and their original settings.
+Report planned versus actual swaps/order and unresolved differences, complete plate time as [test jobs](test-jobs.md#native-job-preparation) counts it, and observed cooling slowdowns. A failed plan returns to the [corrective-work loop](../../fusion-repair/references/corrective-work.md): identify whether grouping, schedule, collision, calibration or a setting caused it before another slice. Preserve failed artifacts and their original settings.

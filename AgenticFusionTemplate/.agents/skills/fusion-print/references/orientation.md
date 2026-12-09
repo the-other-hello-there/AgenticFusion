@@ -11,7 +11,7 @@
   3. **Choose orientation strength-first:**
      - keep the bending or tension direction of thin load-bearing features (arms, prongs, ears, tabs, springs, latches, dovetail flanks) in the layer plane. A cantilever's bending stress runs along its length, so a flexure whose length runs along the build direction bends across the layers;
      - when flexures in one part point in different directions and no orientation keeps them all in the layer plane, choose the orientation that suits the most-loaded ones. Offer to turn the others (e.g. a spring tongue's length direction) rather than accept bending across the layers;
-     - keep vibration-sensitive surfaces near the bed;
+     - print thin, vibration-sensitive surfaces (springs, latches, thin walls, fins) near the bed (user rule);
      - print tubes and sleeves axis-vertical;
      - then minimize support area, then maximize flat bed contact, then minimize height.
   4. **Compare all six axis-aligned orientations** with a mesh metric: `body.meshManager.createMeshCalculator()`, `calculate()`, then `nodeCoordinatesAsDouble` / `nodeIndices`. The triangle winding gives outward normals. Sum the area that faces down beyond the limit, excluding bed contact.

@@ -13,4 +13,4 @@ Read only the reference matching the observed symptom:
 - [Document and assembly state](references/document-state.md): unexpected component features, occurrence placement, deleted occurrence history, or screenshot appearance.
 - [Geometry failures](references/geometry.md): lost sketch references, blends, fillets, chamfers, bridge steps, or print-specific fixes.
 
-Retain preventive rules in `Agentic-Fusion.md` and, for printing, `fusion-print`. Test in a verified disposable trial where appropriate; an exception does not establish rollback; recheck applicable body count, volume, health, constraints, motion, and saved version. Load another symptom family only if evidence calls for it.
+Test in a verified disposable trial where appropriate, [recover](../fusion-model/references/verification.md#recover-after-a-failure-or-timeout) after a failed attempt, and recheck applicable body count, volume, health, constraints, motion, and saved version. Load another symptom family only if evidence calls for it.

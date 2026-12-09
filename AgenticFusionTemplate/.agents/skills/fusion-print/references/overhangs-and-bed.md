@@ -21,7 +21,7 @@
 - Round bed-contact corners to R ≥ 4 mm to reduce warping:
   - Apply it only to free convex corners. Skip corners within about 1 mm of another part (they may seat or locate it), and don't re-add rounds like ones the user suppressed.
   - Enlarge existing small corner rounds through their own parameter.
-- Print thin, vibration-sensitive surfaces (springs, latches, thin walls, fins) near the bed (user rule).
+- Vibration-sensitive surfaces: see the [orientation rule](orientation.md).
 
 **Text**
 - Horizontal surfaces: emboss at least 0.9 mm wide and under 0.9 mm high; engrave at least 0.5 mm wide and under 0.9 mm deep.

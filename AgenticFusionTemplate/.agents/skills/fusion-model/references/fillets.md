@@ -4,7 +4,7 @@
   - use **rule fillets**: `createRuleFilletInput()`, then `setByBetweenFacesOrFeatures` or `setByAllEdges` with `radius`, then `addRuleFillet`. These select by feature and survive count changes.
   - Edges that stay single full circles also survive.
 - **A join added after a fillet stops the round at the new material.** Move the join before the fillet with `join.timelineObject.reorder(fillet.timelineObject.index)`, so the round continues over it. The fillet's edge references survive. Moving the fillet after the join instead changes nothing (dV 0): it keeps its original edge.
-- Read edge data (length, vertices) before adding a blend on those edges. Edges the blend consumes raise `InternalValidationError : thisASMEdge` when read afterwards, and recovery state must be inspected; the exception does not prove rollback.
+- Read edge data (length, vertices) before adding a blend on those edges. Edges the blend consumes raise `InternalValidationError : thisASMEdge` when read afterwards; [recover](verification.md#recover-after-a-failure-or-timeout) rather than assuming rollback.
 - Rule fillets after `CombineFeature`: the target body's feature still owns its faces. Tool-body faces count as the Combine's, and referencing the tool's own feature gives `ENTITY_REFERENCE_LOST`, so use its faces. Fillet any edges the rule would wrongly catch before applying it.
 - Seed fillets that end on a pattern seam: fillet sharp corner edges first, then the face edges with `isTangentChain=False`. Otherwise you get `ASM_BL_CAP_COMPLEX`.
 - Variable-radius sets need one tangent-connected edge chain, in order: `addVariableRadiusEdgeSet(edges, start, end, chain)`, then `setMidRadii(radii, positions)`.
