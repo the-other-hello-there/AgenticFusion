@@ -30,8 +30,8 @@ For Orca, save a native editable project containing the accepted geometry, trans
 
 Perform this automatically after verified saves and before asking about a deadline restart, or when handing off near usage exhaustion:
 
-1. Copy authored context to an external session scratch/backup location before consolidation. Retain saved CAD/slicer artifacts and required manifests/logs.
-2. Merge repeated/superseded context into its authoritative home. Keep the active objective, live pending tasks, parameters, document versions, decisions, approvals, errors and resumption steps available in `Current state`/`Restart checkpoint`. Keep current work out of history-only storage and out of agent-specific memory.
+1. Run the shared full cleanup in `Agentic-Fusion.md` (backup, merge, storage restructuring, source comparison, Graphify maintenance). Retain saved CAD/slicer artifacts and required manifests/logs.
+2. Keep the active objective, live pending tasks, parameters, document versions, decisions, approvals, errors and resumption steps available in `Current state`/`Restart checkpoint`. Keep current work out of history-only storage and out of agent-specific memory.
 3. Close unused reference/scratch documents/windows under the housekeeping rules. Remove only identified obsolete, task-created temporary files after checking callers and pending-task dependencies. Preserve calibration/comparison evidence, failure logs needed for diagnosis, user files, installed profiles/plugins, credentials, current sessions and original source inputs. Do not purge Autodesk/Orca application caches, recovery data, profile directories, cloud documents or agent-wide histories as routine cleanup.
 4. Verify that the checkpoint matches the saved application state and that the next task is actionable by either agent. Update the helper checkpoint only after these checks. If blocked, record the blocker and do not attest successful save/cleanup.
 
