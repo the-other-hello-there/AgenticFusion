@@ -1,0 +1,35 @@
+# Plate planning, material changes and cooling
+
+Read for multi-object or multimaterial jobs and cooling-related slice failures. Use current project intent, printer/nozzle/material profiles and the selected slicer's actual capabilities. These planning defaults yield to verified design intent; record the specific conflict and exception. Minimize compatible plate count and unnecessary material changes without sacrificing function, appearance, accepted orientation, clearances or calibrated process limits. Never invent a one-colour-per-plate restriction.
+
+## Partition before packing
+
+- Separate incompatible nozzle, machine, bed-temperature or material requirements into appropriate jobs. Preserve geometric scale and required interfaces; a nozzle problem is not permission to scale the exported model. Confirm compatibility from current profiles/calibration, not another project's hardware.
+- Group compatible multimaterial objects using the same material set on by-layer plates when their required swaps/tower can be shared. Verify filament order, purging, temperatures, adhesion and actual tower demand; sharing materials alone does not prove compatibility. Preserve intended model colours/materials. A second support-interface material still follows its specific approval procedure.
+- A short mono-filament filler may share such a plate only when it uses the plate's actual first filament and completes before the first required filament change. Include supports, brims and the emitted adaptive layer schedule in that check. If the completion/change heights are uncertain or overlap, exclude the filler; do not copy a fixed height margin from another job. Tower plates may require a common layer schedule: confirm the build's behavior and retain critical Z geometry.
+- For the remaining compatible objects, prefer by-object for delicate, thin, tall, precision/appearance-critical parts and small parts beside larger ones. Within compatible filament blocks, place short/small parts before tall/large parts where collision and process constraints allow. Aim for no more than one change between successive filament blocks; intrinsic multimaterial changes and required support materials are counted separately. Do not silently change a part's material to meet a swap target.
+- Mix by-layer and by-object plates in one native project only if the selected build actually preserves per-plate sequence settings. Otherwise split deliverables as needed. A by-layer exception for ordinary mono-filament parts needs its design/process reason recorded; cooling groups below are a specific supported route, not a waiver of collision or quality checks.
+
+## Sequential geometry and order
+
+Resolve current printer toolhead, rod/gantry and moving-bed collision envelopes from verified machine data. Check the complete sweep against already printed objects, supports, brims and towers in the actual order. A taller object can be last only if that machine's full sweep permits it; a safe last object is not evidence that several tall objects can be sequential predecessors. Do not import an A1's clearance height, hull spacing or filament order.
+
+Packing must preserve bed contact, accepted poses, object/part identity and per-part overrides. Fill plates within those constraints; when they cannot all be met, split the job rather than shrinking gaps arbitrarily or asserting that sequential mode is safe. Revalidate after any rearrangement or reorientation.
+
+Orca's [sequence/ordering guide](https://github.com/OrcaSlicer/OrcaSlicer/wiki/others_settings_special_mode) describes ordering by height/filament and predecessor clearance limits. Resolve those limits for the selected machine; they do not establish clearance for every printer geometry.
+
+## Cooling groups
+
+When a small object's natural layer time falls below the selected filament's calibrated cooling requirement, consider grouping similar-height/footprint parts of that filament as separate parts of one multipart object. The group prints internally by layer while groups/other objects print sequentially, where the slicer supports that hierarchy. Preserve distinct part geometry, material and local settings; do not Boolean-union parts or erase per-part infill. Provide spacing for brims, nozzle travel and removal from current geometry/process data.
+
+Use a reference slice to estimate natural layer time before cooling slowdowns, keeping its geometry, poses and settings identifiable. Compare every member's size with the others rather than admitting a chain of increasingly different parts. Choose similarity and timing margins from observed behavior; no fixed similarity score, spacing, multiplier or cooling speed is portable. A sum of nominal feed times can miss acceleration and slicer cooling logic, so label estimates as estimates.
+
+Inspect the whole height range: when short members finish, taller members may cool alone. Check the slice's slowdown regions and per-object/group share of extrusion at the current filament's minimum cooling speed, with the measured denominator (time, length or moves) stated. Do not equate nominal minimum-speed moves with a proven cooling defect: compare the reason for slowdown and required quality. If the build cannot expose natural timing or slowdown attribution, record that uncertainty and inspect preview; do not assert that grouping solved cooling. Change group membership, plate choice or allowed orientation when evidence warrants it, while preserving design intent.
+
+Orca's [cooling guide](https://github.com/OrcaSlicer/OrcaSlicer/wiki/material_cooling) explains motion-aware timing, the minimum-speed floor and why adding copies can help short layers. Grouping is a conditional planning method, not a universal setting. Bambu's [native validation](https://github.com/bambulab/BambuStudio/blob/master/src/libslic3r/Print.cpp) checks tower layer-schedule compatibility; verify the installed build instead of assuming arbitrary object schedules coexist.
+
+## Verify the plan against the slice
+
+Bind the plan and readback to current source/project/profile/output hashes. Independently inspect each plate's actual object membership, part settings, tool assignments, print sequence, object order, material changes, support/tower placement and common/individual layer schedules. Check fillers against the actual first change and collision envelopes against the actual order. Count emitted material changes with the selected firmware's command semantics; metadata totals or filament counts alone are insufficient.
+
+Report planned versus actual swaps/order and unresolved differences, complete plate time including initialization/purges/towers, and observed cooling slowdowns. A plate estimate is not a measured print time. Perform the required toolpath UI preview without interrupting user work. A failed plan returns to the [corrective-work loop](../../fusion-repair/references/corrective-work.md): identify whether grouping, schedule, collision, calibration or a setting caused it before another slice. Preserve failed artifacts and their original settings.
