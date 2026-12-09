@@ -11,6 +11,6 @@ Choose a test for the observed symptom or requested target; use [calibration pra
 
 Prepare local calibration files with `orca-slice` when requested. Printing, heating, motion and firmware changes need their own task authorization. An MCP tool that generates or slices a tower does not prove it was printed, measured or successful.
 
-Record printer/nozzle/material, source profile/version, test range, actual observations, measurement method and accepted result in `Project.md` or a linked calibration note. Scope results to that combination; do not promote a PLA flow result into a universal printer limit. Store confirmed hardware changes through `printer-library` and reusable user preferences in `FDM-Slicing.md`. Retain failed trials that explain the accepted range.
+Record printer/nozzle/material, source profile/version, test range, actual observations, measurement method and accepted result in `Project.md` or a linked calibration note. Scope results to that combination; do not promote a PLA flow result into a universal printer limit. Store confirmed hardware changes through `printer-library`. Retain failed trials that explain the accepted range.
 
 Use `slice-compare` for estimated setting tradeoffs and `fusion-print` for CAD fit or printability changes.

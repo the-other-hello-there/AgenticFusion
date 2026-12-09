@@ -21,6 +21,7 @@
 - **Interference and distance:**
   - `design.createInterferenceInput(proxies)` + `analyzeInterference` (`areCoincidentFacesIncluded = False`), with body proxies (`occ.bRepBodies`). Occurrences nested in a sub-assembly silently return no results.
   - Result `entityOne/Two` may come back without `assemblyContext` (None, seen after `occ.activate()` / `activateRootComponent()`), so a name filter on it silently matches nothing. Identify them by `body.parentComponent.name`, and sanity-check every sweep against a known contact.
+  - Use one frame for measurements. Occurrence-level interference can also miss overlaps or pair internal bodies of the wrong instance; cross-check with independent temporary-copy intersections, checking Boolean success before reading volume.
   - Minimum distance is `app.measureManager.measureMinimumDistance` (not on `Design`). It rejects native faces of a non-root component (`invalid argument geometryOne`); pass `face.createForAssemblyContext(occ)` proxies. It also accepts TemporaryBRep bodies and `Point3D`.
   - **Line-of-sight checks** (camera field of view): `rootComponent.findBRepUsingRay(origin, dir, BRepBodyEntityTypes.BRepBodyEntityType, 0.001, False, hitPoints)` returns body proxies and an ObjectCollection of hit points in no particular order. Sort the hits by distance, skip the source body and unrelated occurrences (layout copies, the other arm), and take the first.
   - **Clearance to another design** (e.g. the machine a part reaches into): open it, then in one script get its design with `app.documents` → `products.itemByProductType('DesignProductType')`. `tm.copy` its body proxies, transform them into the active design's frame (e.g. through a demo part placed in both), and intersect or measure. Sanity-check the mapping on a part present in both (it should land exactly), then `close(False)` the reference and `activate()` the working document.
@@ -29,9 +30,7 @@
 
 ## Parameter design
 
-Drive almost everything from a small set of intent-level parameters (user rule). Give an independent user parameter to a real design choice: cable diameter, wall thickness, clearance, groove angle or interface position. Derive dependent dimensions from those choices and shared datums; do not create a separate user parameter for every edge, copy or calculated offset.
-
-Before adding a parameter, search for one with the same meaning; reuse or derive from it. Promote a hard-coded sketch dimension when a new feature needs to depend on it. Tie names and expressions to function, and inspect all dependents before changing a shared driver. Use direct edits, Replace Face, Split + Remove, planes offset from faces and fills of incidental geometry only very cautiously.
+The intent-level parameter rule (independent choices, derived dimensions, reuse before adding, promotion, dependent checks and cautious non-parametric methods) has one home: [`Agentic-Fusion.md`](../../../../Agentic-Fusion.md#generic-design-rules-any-design). Apply it with these API details:
 
 Expressions support `sin`/`cos`/`tan`/`sqrt`/`^`; unitless parameters use unit `''`. Derive tangent points and other dependent geometry as expressions too.
 
@@ -41,12 +40,12 @@ For a lasting occurrence placement, prefer supported `initialTransform` editing 
 
 A rotate MoveFeature on a native subcomponent body may require its sketch-line/construction-axis assembly proxy. Confirm context with a representative trial. Explicitly scope loft join/cut participants as well as extrude/hole participants, then verify other bodies remain unchanged.
 
-Offset, Thicken and kept-tool Combine result collections may include participant or unrelated bodies. Collect results immediately and identify the intended owner, solid/surface type, operation, geometric location, lump count and volume. A zero-offset surface copy followed by thicken is a candidate when thickening solid faces is unsupported. Do not feed all returned bodies into the next cut. Entity-token strings may change or be reused; resolve them through the Design and corroborate identity with geometry/ownership, rather than comparing only strings or names.
+Offset, Thicken and kept-tool Combine result collections may include participant or unrelated bodies. Collect results immediately and identify the intended owner, solid/surface type, operation, geometric location, lump count and volume. A zero-offset surface copy followed by thicken is a candidate when thickening solid faces is unsupported. Do not feed all returned bodies into the next cut. Establish identity as [feature provenance](helpers.md) describes, not by token strings or names alone.
 
-Appearance overrides belong in [reference comparison](reference-comparison.md#reproducible-views-and-materials). Use one frame for measurements; occurrence-level interference can miss overlaps or pair internal bodies of the wrong instance. Confirm selected body proxies against a known contact and independently intersect temporary copies, checking Boolean success before reading volume.
+Appearance overrides belong in [reference comparison](reference-comparison.md#reproducible-views-and-materials).
 
 ## Joint zero, limits and reproducible poses
 
 Record the intended joint reference angle, units, limits and build/rest/test frames in the project's mechanism definition. Do not assume a measured pose equals `rotationValue` without its zero offset. In a native probe, create/drive the joint and observe actual occurrence transforms, including nested children; enabling limits may clamp an out-of-range stored value and leave unexpected relative poses. Establish the intended construction order and reference rather than forcing every mechanism to use another project's angle range.
 
-Apply a requested pose in joint coordinates, check it against the actual limits and verify the solved geometry. Restore snapshots/poses after temporary checks and recheck after recompute, timeline replay and saved reopen. A joint's scalar readback alone is insufficient if an occurrence or child moved unexpectedly. Use [targeted checks](incremental-work.md) for the affected subtree; pairwise motion sampling does not prove continuous collision freedom between samples.
+Apply a requested pose in joint coordinates, check it against the actual limits and verify the solved geometry. Restore snapshots/poses after temporary checks and recheck after recompute, timeline replay and saved reopen. A joint's scalar readback alone is insufficient if an occurrence or child moved unexpectedly. Use [targeted checks](incremental-work.md) for the affected subtree and the [joint sweep limits](design-and-assembly.md#joint-diagnostics-and-strength-studies).

@@ -27,4 +27,4 @@ Load only relevant references:
 - [Mesh fidelity](references/mesh-quality.md): export/packing precision, topology and independent geometry checks.
 - [Broad DfAM assessment](../../../DfAM.md): requested assessment of the design or specified parts; skip for routine print tasks.
 
-Keep the chosen orientation unless asked to change it. Scan there; safe removal may be applied within requested edit scope, acceptable findings are reported, and added material or changes to fit, function, or symmetry need a decision unless a stated exception applies. For edits, verify, save, and record confirmed results in `Project.md`. Use `fusion-repair` for an observed failure.
+The chosen orientation stays fixed per the [orientation rule](references/orientation.md); scan there and follow the [improvement](references/improvement.md) apply/skip/ask tiers. For edits, verify, save, and record confirmed results in `Project.md`. Use `fusion-repair` for an observed failure.

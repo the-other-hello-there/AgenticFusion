@@ -4,7 +4,7 @@ When the user says "iterative DfAM improvement" (alter the design toward the app
    - **Unnecessary earlier fixes:**
      - Suppress each existing DfAM feature in turn, compare the component volume, then unsuppress. If the volume doesn't change, a later edit superseded the fix; delete it.
      - Delete fixes that a rule no longer calls for, such as teardrops on small pilot or pin holes.
-     - After the design changes, re-run the six-way orientation comparison, but keep chosen orientations unless the user asks.
+     - After the design changes, re-run the six-way orientation comparison; chosen orientations stay fixed per the [orientation rule](orientation.md).
      - Restoring material by deleting a removal-only fix can change fits: re-check rest-pose interference against the baseline.
 2. **Apply without asking** fixes that only remove material and keep function and intent. Removal can't create interference, so no new collision sweep is needed.
    - **Teardrop:**
@@ -23,10 +23,10 @@ When the user says "iterative DfAM improvement" (alter the design toward the app
      - Record later fillets' edges by geometry first, then roll to the fillet. Remove its downward edges, or delete the edge set from the highest index if none are left.
      - Repair any later fillet that lost references.
      - At the end of the timeline, chamfer the re-found edges with an equal distance taken from the fillet's radius expression. Keep the upward fillets.
-     - If the equal chamfer fails (large radius, little material), leave the fillet and ask.
+     - Size it by the [conversion rule](overhangs-and-bed.md) (equal first, then down to just over half); if none fits (large radius, little material), leave the fillet and ask.
    - **Bed-edge chamfer:** make one chamfer of `dfm_base_ch` on all bed edges. After any change to bed-face edges, update its selection or it loses references. Delete and rebuild it at the timeline end only if no later feature follows it; deleting it can also delete those features. Otherwise, insert the bed-touching addition (corner rounds, flats) just before it (see [Timeline marker](../../fusion-model/references/timeline.md)), then re-select its edges. For failed or missing edges, see the `fusion-repair` skill.
    - **Bed corner rounds:** a fillet of `dfm_bed_r` on the free convex bed corners (see the Bed corners scan in [scan.md](scan.md) and the bed-contact rules in [overhangs-and-bed.md](overhangs-and-bed.md)), checked in each assembled instance.
-   - **Crevices and stress raisers:** simplify the geometry first (see `Agentic-Fusion.md`, "No functionless crevices or peaks"). Blend only the load-path corners that remain.
+   - **Crevices and stress raisers:** simplify the geometry first (see the [shape checks](../../fusion-model/references/design-and-assembly.md#structural-and-shape-checks)). Blend only the load-path corners that remain.
      - Find concave edges and key them by the feature pair of their two faces (see [feature provenance](../../fusion-model/references/helpers.md)). At the edge midpoint, take t1 = tangent × n1, flipped so it points into face 1 (check with `isParameterOnFace`). The edge is concave if t1·n2 > 0.05 and the normals differ by more than 5°.
      - Exclude functional corners: holes, teardrops, bridge steps, pockets that seat purchased parts, servo walls, bed chamfers, and datum or seat corners that locate a mating part.
      - **No universal rule for corners (user):** decide each one by whether a round or chamfer helps or harms printing and function. Round a load-path junction where the round won't face down in print; otherwise use an equal-distance chamfer. Leave it sharp where it is a seat, fit or clearance.

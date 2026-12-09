@@ -4,7 +4,7 @@ This experimental runtime supervises a **whole task**, not an agent-selected rev
 
 The runtime is one shared file, `.agents/scripts/review_guard.py`, used by Codex and Claude Code with one `Review-Policy.json`. Python 3.11+ and an installed primary CLI are needed. Other agents can use the documented trusted JSONL bridge contract below.
 
-Shared command hooks offer **secondary agent verification** after a second explicit objection, with an allowance warning, and show fixed reminders at 50%, 25%, 15%, 10% and 5% remaining in reported 5-hour/weekly limits. These notices make no model calls and never enable verification without approval. Read the [notice and telemetry procedure](.agents/skills/application-session/references/secondary-verification-notices.md) for exact replies, detection limits, quota adapters and compatibility identifiers.
+Shared command hooks show the fixed **secondary agent verification** offer and allowance reminders; they make no model calls and never enable verification without approval. Read the [notice and telemetry procedure](.agents/skills/application-session/references/secondary-verification-notices.md) for exact replies, detection limits, quota adapters and compatibility identifiers.
 
 ## Project opt-in, task scope and budget
 
@@ -25,7 +25,7 @@ Use meaningful lowercase task labels agreed with the user, such as `modeling`, `
 
 Each supervised task supplies `--task-scope`; it must match an enabled saved label or `all`. Split work spanning enabled and excluded task types into separate scoped tasks; do not apply a covered label to an entire mixed job. Missing opt-in, disabled projects and uncovered/missing scopes hold before a primary/reviewer invocation; they never silently run a requested guarded task unguarded. For a matching task in an interactive session, prepare the supervised invocation below; if trusted controls are unavailable, report that setup is needed. Other tasks use normal agent operation. Ordinary startup does not launch a paid reviewer merely because a preference is saved.
 
-The default reviewer cap is **12.5% of measured primary-task consumption**. The saved project budget applies to matching tasks; an explicit user `run --budget-percent N` overrides it for one task without changing project preferences. Positive finite percentages above or below the default are accepted. Both agents use the same measured units, per-call charge ceiling and reservation rules. Neither an opt-in nor a budget value supplies a working bounded reviewer/meter adapter. Once started, the protected task authority freezes its selected scope and budget. Resume uses the same arguments and rejects budget/scope changes instead of resetting or silently enlarging allowances; configure future tasks separately.
+The default reviewer cap is **12.5% of measured primary-task consumption**. The saved project budget applies to matching tasks; an explicit user `run --budget-percent N` overrides it for one task without changing project preferences. Positive finite percentages above or below the default are accepted. Both agents use the same measured units, per-call charge ceiling and reservation rules. Neither an opt-in nor a budget value supplies a working bounded reviewer/meter adapter. Once started, the protected task authority freezes its selected scope and budget (see [resume rules](#accounting-and-recovery)).
 
 Project preferences are user memory, not an OS security boundary. The trusted operator must verify the recorded opt-in/task label before launch and protect controller state from the primary. An agent may record an actual user request through `configure`; it must never fabricate permission or relabel an uncovered task to make it eligible.
 
@@ -79,7 +79,7 @@ The operator must authenticate that the statement really came from the user. A p
 
 ## Accounting and recovery
 
-The selected budget defaults to **12.5%** of measured primary consumption, with equality allowed. Project/task choices set the effective `max_review_ratio`; raw policy users get the same default when the field is absent. The next review reserves at most `min(per-call ceiling, primary × ratio − all previous charged/reserved review cost)`. A request is dispatched only after its reservation is persisted. The adapter receives that exact maximum and must enforce it across its entire invocation, including hidden calls, tools and retries. The supervisor requests no adapter retries.
+Project/task budget choices (equality with the cap allowed) set the effective `max_review_ratio`; raw policy users get the [default](#project-opt-in-task-scope-and-budget) when the field is absent. The next review reserves at most `min(per-call ceiling, primary × ratio − all previous charged/reserved review cost)`. A request is dispatched only after its reservation is persisted. The adapter receives that exact maximum and must enforce it across its entire invocation, including hidden calls, tools and retries. The supervisor requests no adapter retries.
 
 Measured review receipts replace reservations with actual cost. Missing receipts, timeout, process failure or interruption retain the full reservation. There are no free retry attempts. A failed identical packet permits at most one charged retry on resumption; a decided packet cannot be re-argued. If an adapter reports an overrun, the actual amount and breach are recorded and delivery is blocked. This detects a broken cap contract; it cannot undo a charge already made by an adapter that violated the contract.
 
@@ -89,7 +89,7 @@ The ratio covers reviewer adapter consumption, including its subcalls/retries. P
 
 Resume with the same arguments plus `--resume`. Original authority, initial artifact baseline, charged/unknown reservations and revision counts survive recovery. A resumed primary receives original requirements and stored findings instead of relying on its own remembered summary. An existing state directory cannot be reused accidentally without `--resume`.
 
-If later project preferences select a different budget, resume an eligible paused task with its original percentage explicitly; its recorded cap cannot be enlarged on resume. Disabled/excluded task choices stop resumption. Older controller directories without a recorded verification scope/budget cannot be silently adopted by this runtime: keep their original protected runtime for completion or plan an explicit operator migration that retains the ledger. Never delete prior state to bypass accounting or opt-in checks.
+Resume rejects budget/scope changes instead of resetting or silently enlarging allowances. If later project preferences select a different budget, resume an eligible paused task with its original percentage explicitly and configure future tasks separately. Disabled/excluded task choices stop resumption. Older controller directories without a recorded verification scope/budget cannot be silently adopted by this runtime: keep their original protected runtime for completion or plan an explicit operator migration that retains the ledger. Never delete prior state to bypass accounting or opt-in checks.
 
 ## Trusted adapter contracts
 
@@ -107,7 +107,7 @@ Reviewer output:
 {"decision":"clear","coverage":"complete","findings":[],"usage":{"unit":"usd","amount":"0.003","quality":"provider_reported"}}
 ```
 
-A `revise` finding contains `requirement_quote`, `evidence`, and `issue`, each at most 600 characters. Failure, malformed output, wrong accounting units, incomplete coverage or missing usage never imply approval. A provider SDK/CLI bridge must independently implement request limits, metering, tool isolation and any internal-retry accounting. A bare CLI `--max-budget-usd` flag has not been established as sufficient for that contract.
+A `revise` finding contains `requirement_quote`, `evidence`, and `issue`, each at most 600 characters. Failure, malformed output, wrong accounting units, incomplete coverage or missing usage never imply approval. A provider SDK/CLI bridge must independently implement request limits, metering, tool isolation and any internal-retry accounting.
 
 `primary_meter_command` receives `invocation`, `pid`, `unit`, `final`, and observed `runtime_usage` receipts (possibly empty). It returns non-overlapping **delta** receipts with `amount`, `unit`, `quality: "provider_reported"`, and a unique `measurement_id`. IDs are deduplicated. Native receipts are not also added to the ledger in external mode; even a missing native USD field does not bypass the external meter or fail an otherwise metered task. Do not return a new ID for the same cumulative account total, mix tasks, or convert subscription usage using API prices.
 
