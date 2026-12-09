@@ -1,6 +1,6 @@
 # Template updater
 
-Run the root `updater.bat` from a copied project. This folder contains its implementation, fingerprint manifest and guide. New updater state, incoming candidates and backups also stay here. Python 3.11+ and Windows PowerShell are needed; Git is not. Ordinary Fusion startup never downloads updates.
+Run the root `updater.bat` from a copied project. This folder contains its implementation, fingerprint manifest and guide. New updater state, incoming candidates and backups also stay here. Python 3.11+ and Windows PowerShell are needed; Git is not. Interactive launcher starts run `--project-branch --check` (read-only, the project's recorded branch without a prompt) and apply only after the user answers yes; setup-only starts never check.
 
 ```powershell
 # Choose a branch from the prompt:

@@ -31,6 +31,8 @@ Project-authored mesh/photo analyses may optionally use NumPy, SciPy, OpenCV, Sh
 
 The launchers reuse existing native or npm installations and honor `CODEX_INSTALL_DIR` when configured for Codex. A failed download, installation or version check stops startup before Fusion opens and points to the selected agent's manual setup guide.
 
+Before opening the agent, each launcher checks for template updates on the project's recorded branch and for a newer release of its own agent CLI (Claude Code or Codex). The checks are read-only and only ask: `[y/N]` defaults to No, unavailable input declines and nothing is updated without an explicit `y`. An accepted template update uses the normal updater (local edits held, backups kept); an accepted CLI update uses `claude update`, npm for npm installs, or the official Codex installer. Missing Python, network failures and held updates only warn; `--setup-only` and benchmark Fusion-only starts skip both checks.
+
 ## Enable Fusion MCP
 
 In Fusion, open **Preferences > General > API** and enable **Fusion MCP Server (runs locally on this device)**. Note the port; its default is **27182**. Open the design you want to inspect or edit. See [Autodesk's connection instructions](https://help.autodesk.com/view/fusion360/ENU/?guid=ADSKMCP_FusionDesktopMcp_connecting_to_the_fusion_mcp_server_html).
@@ -81,7 +83,7 @@ Scope configuration stays project-owned in `Project/Graphify.json`; runtime sele
 
 From the copied project folder, run `.\updater.bat --check` to preview or `.\updater.bat --project-dir .` to apply. The updater lists [this repository's available branches](https://github.com/the-other-hello-there/AgenticFusion/branches) and prompts for a number or branch name. Enter accepts the suggested branch: the last successful selection, the installed template's published branch, or main for older copies. Choose the matching experimental branch to retain its features. Agents and scripts can pass the user's choice explicitly with `--branch`; `--list-branches` returns the available names as JSON. A missing/deleted branch or unavailable input never silently switches to another branch.
 
-The selected branch is pinned to one commit and the downloaded template is verified against its fingerprint manifest. The updater requires Python 3.11+ and PowerShell, without Git or additional packages. It runs only when requested; ordinary launch/setup never downloads template updates or restarts applications.
+The selected branch is pinned to one commit and the downloaded template is verified against its fingerprint manifest. The updater requires Python 3.11+ and PowerShell, without Git or additional packages. Interactive launches run a read-only `--check` against the project's recorded branch and ask before applying; setup-only runs never check, and no update restarts applications.
 
 To upgrade a project that lacks `updater.bat` or still uses `Update-Template.bat`, download and extract the [main-branch ZIP](https://github.com/the-other-hello-there/AgenticFusion/archive/refs/heads/main.zip), open its inner `AgenticFusionTemplate/` folder, and run the updater there with the existing project's path. An offline source is also supported:
 
@@ -278,6 +280,7 @@ Only the inner template is distributed. Keep benchmark sandboxes, Python caches,
 
 ### v2026.12.09
 
+- Both launchers check for template updates and a newer Claude Code/Codex CLI before opening the agent, and apply an update only after the user answers yes; declines, missing input, Python or network leave startup unchanged.
 - Full cleanup automatically runs Graphify structural maintenance and a freshness check in initialized projects, without semantic extraction, inference or installation.
 - Graphify query defaults change to depth 1, budget 3000 and maximum output 12000 characters. Existing project settings remain untouched; per-query overrides and existing bounds remain available. Use depth 2 for a broader search.
 - Reported or rejected CAD, slice and lifecycle faults follow a shared causal hypothesis, predicted correction, disproof check and measured verification. Failed attempts return to planning while preserving the original goal and affected requirements.

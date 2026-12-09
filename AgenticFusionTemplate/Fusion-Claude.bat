@@ -6,6 +6,7 @@ rem  - Or drag a project folder onto this file to use that folder instead
 rem  - Fusion-Codex.bat calls this file with --codex to launch Codex
 rem  - Fixes PATH if the selected agent can't be found
 rem  - Offers the selected CLI's official installer only with user permission
+rem  - Checks for template and agent CLI updates; applies them only with permission
 rem  - Initializes missing project files and ensures the Fusion MCP settings
 rem  - Use --setup-only to initialize without opening Fusion or an agent
 rem  Edit the settings in the PowerShell section below if needed.
@@ -201,6 +202,105 @@ function Confirm-AgentInstallation {
         Write-Host "Install or repair it using $($info.HelpUrl), then run this launcher again."
         return $null
     }
+}
+
+function Confirm-StartupUpdate {
+    param([string]$Question)
+    try { $answer = Read-Host "$Question [y/N]" } catch { return $false }
+    return ($answer -match '^\s*(?i:y|yes)\s*$')
+}
+
+# Startup check for template updates: read-only preview first, applied only with permission.
+function Invoke-TemplateUpdateCheck {
+    $updater = Join-Path $ProjectDir '.updater\update_template.py'
+    if (-not (Test-Path -LiteralPath $updater -PathType Leaf)) { return }
+    if (-not (Get-Command -Name py -CommandType Application -ErrorAction SilentlyContinue)) {
+        Write-Warning 'Template update check skipped: Python 3.11+ with the py launcher is required.'
+        return
+    }
+    Write-Host 'Checking for template updates...'
+    $projectArg = Join-Path $ProjectDir '.'
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $output = & py -3 $updater --project-dir $projectArg --project-branch --check 2>$null | Out-String
+        $exitCode = $LASTEXITCODE
+    } finally { $ErrorActionPreference = $previousPreference }
+    $report = $null
+    $start = $output.IndexOf('{'); $end = $output.LastIndexOf('}')
+    if ($start -ge 0 -and $end -gt $start) { try { $report = $output.Substring($start, $end - $start + 1) | ConvertFrom-Json } catch { } }
+    if (-not $report) {
+        Write-Warning "Template update check did not complete (exit $exitCode); continuing with the installed template. Run updater.bat to check manually."
+        return
+    }
+    switch ($report.status) {
+        'up_to_date' { Write-Host "Template is up to date on $($report.branch)." -ForegroundColor Green }
+        'conflicts' { Write-Warning "A template update for $($report.branch) is held by $(@($report.conflicts).Count) locally edited file(s). Run updater.bat to review; nothing was changed." }
+        'check' {
+            Write-Host "Template update available on $($report.branch): $(@($report.changes).Count) file(s)." -ForegroundColor Yellow
+            if (-not (Confirm-StartupUpdate 'Apply the template update now (local edits are preserved, backups kept)?')) {
+                Write-Host 'Template update skipped; run updater.bat later.'
+                return
+            }
+            $ErrorActionPreference = 'Continue'
+            try { & py -3 $updater --project-dir $projectArg --branch $report.branch | Out-Host; $applyExit = $LASTEXITCODE }
+            finally { $ErrorActionPreference = $previousPreference }
+            if ($applyExit -eq 0) { Write-Host 'Template updated. Launcher changes take effect the next time it starts.' -ForegroundColor Green }
+            else { Write-Warning "Template update did not complete (exit $applyExit); see the messages above." }
+        }
+        default { Write-Warning "Template update check returned status '$($report.status)'; run updater.bat to review." }
+    }
+}
+
+function Get-VersionNumber {
+    param([string]$Text)
+    $match = [regex]::Match([string]$Text, '\d+\.\d+\.\d+')
+    if ($match.Success) { return [version]$match.Value }
+    return $null
+}
+
+# Startup check for the selected agent CLI against its published npm release; applied only with permission.
+function Invoke-AgentUpdateCheck {
+    param([string]$Command)
+    $info = Get-AgentInstallInfo -Agent $env:AGENT
+    $package = if ($env:AGENT -eq 'claude') { '@anthropic-ai/claude-code' } else { '@openai/codex' }
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { $installed = Get-VersionNumber (& $Command --version 2>$null | Out-String) }
+    finally { $ErrorActionPreference = $previousPreference }
+    try {
+        $latestText = (Invoke-RestMethod -UseBasicParsing -Uri "https://registry.npmjs.org/$package/latest" -TimeoutSec 10 -ErrorAction Stop).version
+        $latest = Get-VersionNumber $latestText
+    } catch { $latest = $null }
+    if (-not $installed -or -not $latest) {
+        Write-Warning "$($info.Label) update check did not complete; continuing with the installed version."
+        return $Command
+    }
+    if ($installed -ge $latest) {
+        Write-Host "$($info.Label) is up to date ($installed)." -ForegroundColor Green
+        return $Command
+    }
+    Write-Host "$($info.Label) update available: $installed -> $latest." -ForegroundColor Yellow
+    if (-not (Confirm-StartupUpdate "Update $($info.Label) now?")) {
+        Write-Host "$($info.Label) update skipped."
+        return $Command
+    }
+    $ErrorActionPreference = 'Continue'
+    try {
+        if ($env:AGENT -eq 'claude') { & $Command update | Out-Host }
+        elseif ($env:APPDATA -and $Command.StartsWith((Join-Path $env:APPDATA 'npm'), [StringComparison]::OrdinalIgnoreCase)) {
+            & npm install -g "$package@latest" | Out-Host
+        }
+        else { Install-AgentCli -Info $info }
+        Refresh-SessionPath
+        $updated = Find-AgentCommand -Info $info
+        if ($updated) { $Command = $updated }
+        $now = Get-VersionNumber (& $Command --version 2>$null | Out-String)
+        if ($now -and $now -ge $latest) { Write-Host "$($info.Label) updated to $now." -ForegroundColor Green }
+        else { Write-Warning "$($info.Label) still reports $now; continuing with the installed version." }
+    } catch { Write-Warning "$($info.Label) update did not complete: $($_.Exception.Message)" }
+    finally { $ErrorActionPreference = $previousPreference }
+    return $Command
 }
 
 function Write-ProjectJson {
@@ -425,6 +525,7 @@ function Start-AgenticFusion {
         return
     }
     $ProjectDir = (Resolve-Path -LiteralPath $ProjectDir).Path
+    if ($env:SETUP_ONLY -ne '1') { Invoke-TemplateUpdateCheck }
     Initialize-ProjectFiles
     Ensure-ProjectMcp
     Ensure-CodexMcp
@@ -443,6 +544,7 @@ function Start-AgenticFusion {
     }
     $agentCommand = Confirm-AgentInstallation -Agent $env:AGENT
     if (-not $agentCommand) { return }
+    $agentCommand = Invoke-AgentUpdateCheck -Command $agentCommand
     Set-Location -LiteralPath $ProjectDir
 
     # Start Fusion if it isn't running.

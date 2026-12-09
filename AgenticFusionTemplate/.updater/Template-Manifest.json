@@ -543,8 +543,9 @@
     },
     {
       "path": ".updater/README.md",
-      "sha256": "00383dc054c91e3e4b1669bae6c18fe1e15c18a97f3248c99169bbc9fbe9ec21",
+      "sha256": "8057d126b4f91757002da64152af9a6879f57b39b2f381bb23c4faa764c9de6f",
       "previous_sha256": [
+        "00383dc054c91e3e4b1669bae6c18fe1e15c18a97f3248c99169bbc9fbe9ec21",
         "47024d43921582609b7dafaa7f34d67fa6504509cb8bad2e7929fa00f3b9c55b",
         "5cd1da2bb663529defa91f08f23e6122e0f6eede05feff03608be7098e1e6abf",
         "9b9af9a821e426e6f6ef9001edd236d24afdca2f2ee2ece52ad2503dd4402fd7"
@@ -553,11 +554,12 @@
     },
     {
       "path": ".updater/update_template.py",
-      "sha256": "f0014be857e1a0b333f29ef5bc9b57149bbb477f515929996f65797164880e92",
+      "sha256": "b3f933b3d0b46a73a5a6ad7d2556c789760e34dd83fff237df80c79f505ef042",
       "previous_sha256": [
         "6f64bdf6aa1e0fadcaa29916b46b2ad4c8f829bd1b847c9124a20b0423c0c02d",
         "a1b96e9eaa3b8309ce67b897f609650eceb1049504e0cb17e37d8c8a72ae71cb",
-        "d9e65accb0cd8882a36d2de93816c4fe6f6cbde048570453ab6f2138e9de0d00"
+        "d9e65accb0cd8882a36d2de93816c4fe6f6cbde048570453ab6f2138e9de0d00",
+        "f0014be857e1a0b333f29ef5bc9b57149bbb477f515929996f65797164880e92"
       ],
       "policy": "managed"
     },
@@ -631,7 +633,7 @@
     },
     {
       "path": "Fusion-Claude.bat",
-      "sha256": "eb0526220d489ac148b0fbec27b7b728d0957fb740876545e679edae0ca5da33",
+      "sha256": "eaed278470be75d082f18f204c0b134f7778bf33e7c8900d4757bf8425833dcd",
       "previous_sha256": [
         "28b9ba862f1bc999547c0a72137ceecf0fb5932a8d65d5f4c27da4544492bb77",
         "325c6eafc6c2098433155feacc2ee79c56fff9c672016985d694728c150a2d22",
@@ -646,7 +648,8 @@
         "8ff7ee228cc74dae55e8278c65538b48770302a1b013be897c8e0376ec74f9ae",
         "c58612e29ad25d2eac6c9220a9d368566c5cb489a4ee82c76c8fd563e83e63f9",
         "dab26aa1510b8923d5ce5b856b3c9fcc491834dfb7edf91213e13de214f5e730",
-        "e0a85950f768283671c1c669bfd150491da6073944ce58f5d126fbb2407339bb"
+        "e0a85950f768283671c1c669bfd150491da6073944ce58f5d126fbb2407339bb",
+        "eb0526220d489ac148b0fbec27b7b728d0957fb740876545e679edae0ca5da33"
       ],
       "policy": "managed"
     },
