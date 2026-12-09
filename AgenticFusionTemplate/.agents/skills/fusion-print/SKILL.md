@@ -16,6 +16,7 @@ FFF baseline for a machine-scoped assessment: Hydra Research design rules. Sizes
 Load only relevant references:
 
 - [Sizes and fits](references/sizes-and-fits.md): dimensions, clearances, mating features, threads.
+- [Print-in-place](references/print-in-place.md): moving interfaces, all joint ceilings, support exclusion and actual extrusion-width clearance checks.
 - [Overhangs and bed](references/overhangs-and-bed.md): unsupported faces, bridges, holes, bed contact, text, supports.
 - [Voids and cables](references/voids-and-cables.md): pockets, closed voids, cable clips.
 - [Mechanisms and fasteners](references/mechanisms-and-fasteners.md): flexures, screws, latches, symmetry.

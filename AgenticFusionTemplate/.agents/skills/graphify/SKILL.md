@@ -9,10 +9,10 @@ Run from the project root (both agents use this same helper):
 
 ```powershell
 python .agents/skills/graphify/scripts/graph_context.py status
-python .agents/skills/graphify/scripts/graph_context.py query "interface clearance decision" --budget 1200
+python .agents/skills/graphify/scripts/graph_context.py query "interface clearance decision"
 ```
 
-Queries are local, bounded and require a source-current graph. If absent, stale, partial, busy or unavailable, follow `Project.md` links and use targeted text search. Do not build a graph merely to answer one lookup, retry a failed query repeatedly, or load graph JSON/reports. Query results locate evidence; read the relevant **original** sections and canonical skill before acting. Current explicit decisions and project exceptions govern; historical or inferred relationships cannot override them. Missing results prove no requirement absent. Obtain live geometry and physical properties through Fusion MCP.
+Queries are local, bounded and require a source-current graph. Use `--depth 2` for broader searches. If absent, stale, partial, busy or unavailable, follow `Project.md` links and use targeted text search. Do not build a graph merely to answer one lookup, retry a failed query repeatedly, or load graph JSON/reports. Query results locate evidence; read the relevant **original** sections and canonical skill before acting. Current explicit decisions and project exceptions govern; historical or inferred relationships cannot override them. Missing results prove no requirement absent. Obtain live geometry and physical properties through Fusion MCP.
 
 For installation, initial scope review, semantic extraction, incremental refresh, costs or moving a project, read [maintenance](references/maintenance.md). No extraction, installation, external inference or background watcher runs on launcher startup. Graphify is optional; normal project operation must continue without it.
 

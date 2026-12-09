@@ -5,6 +5,8 @@ description: Diagnose a specific failed Fusion MCP call, save, document operatio
 
 # Fusion failure repair
 
+First follow the [corrective-work loop](references/corrective-work.md) for the observed fault: distinguish evidence from hypotheses, plan a discriminating check, record the attempt and verify its result before acceptance. This same loop covers slicing and lifecycle faults through their own skills.
+
 Read only the reference matching the observed symptom:
 
 - [MCP and save failures](references/mcp-and-save.md): timeout, empty output, save collision, startup recovery dialog, or export timeout.
