@@ -543,8 +543,9 @@
     },
     {
       "path": ".updater/README.md",
-      "sha256": "00383dc054c91e3e4b1669bae6c18fe1e15c18a97f3248c99169bbc9fbe9ec21",
+      "sha256": "8057d126b4f91757002da64152af9a6879f57b39b2f381bb23c4faa764c9de6f",
       "previous_sha256": [
+        "00383dc054c91e3e4b1669bae6c18fe1e15c18a97f3248c99169bbc9fbe9ec21",
         "47024d43921582609b7dafaa7f34d67fa6504509cb8bad2e7929fa00f3b9c55b",
         "5cd1da2bb663529defa91f08f23e6122e0f6eede05feff03608be7098e1e6abf",
         "9b9af9a821e426e6f6ef9001edd236d24afdca2f2ee2ece52ad2503dd4402fd7"
@@ -553,11 +554,12 @@
     },
     {
       "path": ".updater/update_template.py",
-      "sha256": "f0014be857e1a0b333f29ef5bc9b57149bbb477f515929996f65797164880e92",
+      "sha256": "b3f933b3d0b46a73a5a6ad7d2556c789760e34dd83fff237df80c79f505ef042",
       "previous_sha256": [
         "6f64bdf6aa1e0fadcaa29916b46b2ad4c8f829bd1b847c9124a20b0423c0c02d",
         "a1b96e9eaa3b8309ce67b897f609650eceb1049504e0cb17e37d8c8a72ae71cb",
-        "d9e65accb0cd8882a36d2de93816c4fe6f6cbde048570453ab6f2138e9de0d00"
+        "d9e65accb0cd8882a36d2de93816c4fe6f6cbde048570453ab6f2138e9de0d00",
+        "f0014be857e1a0b333f29ef5bc9b57149bbb477f515929996f65797164880e92"
       ],
       "policy": "managed"
     },
@@ -631,9 +633,10 @@
     },
     {
       "path": "Fusion-Claude.bat",
-      "sha256": "297ceab617b193e0c1b3fcdcd7a542b3f136e3e54b21fcb930389075940d8c72",
+      "sha256": "ea23ae92e1d07b913d9cc5911c56cdef9b5016c5c0dddf831322dc81d09ed1d8",
       "previous_sha256": [
         "28b9ba862f1bc999547c0a72137ceecf0fb5932a8d65d5f4c27da4544492bb77",
+        "297ceab617b193e0c1b3fcdcd7a542b3f136e3e54b21fcb930389075940d8c72",
         "325c6eafc6c2098433155feacc2ee79c56fff9c672016985d694728c150a2d22",
         "377dc545688e239485992ffee7add3fbbe2268af63248aa20ac3d3ecae7b6a62",
         "3b8b21a7c7d899ee8be663b38e69e7db1d0c08d3329c4702b0b2804a76bbdb80",

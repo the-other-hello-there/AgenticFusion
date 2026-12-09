@@ -520,6 +520,7 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--source", type=Path, help="Verified offline template or repository directory; no branch prompt or network")
     source.add_argument("--branch", help="Explicit GitHub branch chosen by the user; otherwise prompt")
+    source.add_argument("--project-branch", action="store_true", help="Use the project's recorded branch without prompting (launcher startup checks)")
     source.add_argument("--list-branches", action="store_true", help="List available GitHub branches as JSON without updating")
     parser.add_argument("--check", action="store_true", help="Preview without changing any project files")
     args = parser.parse_args()
@@ -528,6 +529,8 @@ def main():
             print(json.dumps({'branches': list_branches()}, indent=2))
             return 0
         project = args.project_dir.resolve(strict=True)
+        if args.project_branch:
+            args.branch = preferred_branch(project)
         branch = (args.branch if args.branch is not None else choose_branch(project)) if args.source is None else None
         raw, manifest, files, revision = get_source(args.source, branch=branch)
         report = apply_update(project, raw, manifest, files, revision, args.check, branch=branch)

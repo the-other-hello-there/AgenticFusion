@@ -45,7 +45,7 @@ function Read-Host([string]$Prompt) {
 function New-FakeCli([string]$Name, [string]$Directory, [int]$VersionExit = 0) {
     New-Item -ItemType Directory -Path $Directory -Force | Out-Null
     $cli = Join-Path $Directory ($Name + '.cmd')
-    [IO.File]::WriteAllText($cli, "@echo off`r`necho $Name %*>>`"$script:invocationLog`"`r`necho $Name test-version`r`nexit /b $VersionExit`r`n")
+    [IO.File]::WriteAllText($cli, "@echo off`r`necho $Name %*>>`"$script:invocationLog`"`r`necho $Name 1.0.0`r`nexit /b $VersionExit`r`n")
     return $cli
 }
 function Receive-AgentInstaller([string]$Uri, [string]$Destination) {
@@ -62,6 +62,10 @@ function Invoke-DownloadedInstaller([string]$InstallerFile) {
     New-FakeCli $Agent $script:info.Directories[0] $versionExit | Out-Null
     return 0
 }
+$script:registryChecks = 0; $script:latest = if ($Case -eq 'update_offered') { '9.0.0' } else { '1.0.0' }
+function Invoke-RestMethod { $script:registryChecks++; return [pscustomobject]@{ version = $script:latest } }
+function Invoke-TemplateUpdateCheck { $script:templateChecks++ }
+$script:templateChecks = 0
 function Initialize-ProjectFiles {}
 function Ensure-ProjectMcp {}
 function Ensure-CodexMcp {}
@@ -95,13 +99,18 @@ $resolved = $null
 if ($Case -in @('setup_only','full_start','decline_start','fusion_only')) {
     if ($Case -eq 'decline_start') { function Read-Host([string]$Prompt) { $script:prompts++; return 'n' } }
     Start-AgenticFusion
+} elseif ($Case -eq 'update_offered') {
+    $cli = New-FakeCli $Agent (Join-Path $Project 'Existing CLI')
+    function Read-Host([string]$Prompt) { $script:prompts++; return '' }
+    $resolved = Invoke-AgentUpdateCheck -Command $cli
 } else { $resolved = Confirm-AgentInstallation -Agent $Agent }
 $calls = @()
 if (Test-Path -LiteralPath $script:invocationLog) { $calls = @([IO.File]::ReadAllLines($script:invocationLog)) }
 $report = @{ resolved = $resolved; prompts = $script:prompts; downloads = $script:downloads; installs = $script:installs;
     refreshes = $script:refreshes; repaired = @($script:repaired); uri = $script:downloadUri;
     temporary_removed = (-not $script:installerPath -or -not (Test-Path -LiteralPath $script:installerPath));
-    fusion_lookups = $script:fusionLookups; invocations = $calls }
+    fusion_lookups = $script:fusionLookups; invocations = $calls;
+    registry_checks = $script:registryChecks; template_checks = $script:templateChecks }
 Write-Output ('RESULT:' + ($report | ConvertTo-Json -Depth 5 -Compress))
 '''
 
@@ -173,6 +182,8 @@ class AgentInstallationChecks(unittest.TestCase):
                 self.assertEqual(result["downloads"], 0)
                 self.assertEqual(result["fusion_lookups"], 0)
                 self.assertEqual(result["invocations"], [])
+                self.assertEqual(result["registry_checks"], 0)
+                self.assertEqual(result["template_checks"], 0)
 
     def test_fusion_only_bootstrap_never_installs_or_starts_an_agent(self):
         for agent in ("claude", "codex"):
@@ -182,18 +193,34 @@ class AgentInstallationChecks(unittest.TestCase):
                 self.assertEqual(result["downloads"], 0)
                 self.assertEqual(result["invocations"], [])
                 self.assertGreater(result["fusion_lookups"], 0)
+                self.assertEqual(result["registry_checks"], 0)
+                self.assertEqual(result["template_checks"], 0)
+
+    def test_startup_update_is_offered_but_never_applied_without_yes(self):
+        for agent in ("claude", "codex"):
+            with self.subTest(agent=agent):
+                result = self.case(agent, "update_offered")
+                self.assertEqual(result["prompts"], 1)
+                self.assertEqual(result["registry_checks"], 1)
+                self.assertEqual(result["downloads"], 0)
+                self.assertEqual(result["installs"], 0)
+                self.assertEqual(result["invocations"], [agent + " --version"])
 
     def test_approved_install_continues_same_launch_and_decline_stops_before_fusion(self):
         for agent in ("claude", "codex"):
             with self.subTest(agent=agent):
                 result = self.case(agent, "full_start")
                 self.assertGreater(result["fusion_lookups"], 0)
-                self.assertEqual(len(result["invocations"]), 2)
+                # Install check, startup update check (already current, no prompt), then launch.
+                self.assertEqual(len(result["invocations"]), 3)
+                self.assertEqual(result["invocations"][1], agent + " --version")
+                self.assertEqual(result["registry_checks"], 1)
+                self.assertEqual(result["template_checks"], 1)
                 if agent == "claude":
-                    self.assertIn("--settings", result["invocations"][1])
-                    self.assertIn("--plugin-dir", result["invocations"][1])
+                    self.assertIn("--settings", result["invocations"][2])
+                    self.assertIn("--plugin-dir", result["invocations"][2])
                 else:
-                    self.assertEqual(result["invocations"][1].strip(), "codex")
+                    self.assertEqual(result["invocations"][2].strip(), "codex")
                 declined = self.case(agent, "decline_start")
                 self.assertEqual(declined["fusion_lookups"], 0)
                 self.assertEqual(declined["downloads"], 0)
