@@ -44,6 +44,10 @@ Refresh at a useful checkpoint after substantive knowledge changes, not each sta
 
 State, graphs, caches and extraction logs live in `Project/.graphify/`, outside `Project/Context/` and updater ownership. Keep derived caches when transferring a project, but recreate virtual environments on the destination instead of assuming copied launchers remain valid. Relocated source roots are stale until an explicit refresh; it updates source-root metadata while retaining caches. Verify runtime compatibility on the destination. Project scope/settings, canonical skills, exceptions, current facts and history remain project-owned during template updates. The source template contains no generated graph. Do not load `graph.json`, reports, extraction logs or snapshot trees wholesale into model context.
 
+## Full cleanup maintenance
+
+Run automatically at the end of every full cleanup, after `Project.md` and history edits are saved, only when the project already has Graphify settings and a verified runtime. Run `python .agents/skills/graphify/scripts/graph_context.py refresh` (structural, no model calls), then `python .agents/skills/graphify/scripts/graph_context.py status`. Keep the saved scope and settings. Never start semantic extraction, inference or installation from cleanup; record a missing runtime, partial coverage or a stale semantic graph as pending instead. Canonical project files remain authoritative and are never rewritten by this step.
+
 ## Query, verify and recover
 
 `query` uses CLI `query --budget 3000 --depth 1 --no-doc-demotion`, capped again at 12,000 characters by default. Use `--depth 2` for a broader sweep. `--budget` permits 200–4,000 approximate Graphify tokens, `--depth` permits 1–3 and `--max-chars` permits 500–12,000 characters; they are retrieval controls, not provider token accounting. Documentation is not demoted beneath code. Results point to original relative source paths. Use direct bounded source reads to verify current/superseded status, exceptions and exact wording; then load the applicable canonical procedure. Keep essential human navigation in `Project.md`, even when the graph works.
